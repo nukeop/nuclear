@@ -15,6 +15,7 @@ import type { SettingsHost, WidgetRegistry } from '../types/settings';
 import type { ShellHost } from '../types/shell';
 import type { StreamingHost } from '../types/streaming';
 import type { ViewsHost } from '../types/views';
+import type { WindowsHost } from '../types/windows';
 import type { YtdlpHost } from '../types/ytdlp';
 import { DashboardAPI } from './dashboard';
 import { DiscoveryAPI } from './discovery';
@@ -33,6 +34,7 @@ import { Settings } from './settings';
 import { ShellAPI } from './shell';
 import { StreamingAPI } from './streaming';
 import { ViewsAPI } from './views';
+import { WindowsAPI } from './windows';
 import { YtdlpAPI } from './ytdlp';
 
 export class NuclearAPI {
@@ -54,6 +56,7 @@ export class NuclearAPI {
   readonly Lyrics: LyricsAPI;
   readonly Navigation: NavigationAPI;
   readonly Views: ViewsAPI;
+  readonly Windows: WindowsAPI;
 
   constructor(opts?: {
     settingsHost?: SettingsHost;
@@ -74,6 +77,7 @@ export class NuclearAPI {
     lyricsHost?: LyricsHost;
     navigationHost?: NavigationHost;
     viewsHost?: ViewsHost;
+    windowsHost?: WindowsHost;
     widgetRegistry?: WidgetRegistry;
     pluginId?: string;
   }) {
@@ -99,6 +103,7 @@ export class NuclearAPI {
     this.Lyrics = new LyricsAPI(opts?.lyricsHost);
     this.Navigation = new NavigationAPI(opts?.navigationHost);
     this.Views = new ViewsAPI(opts?.viewsHost);
+    this.Windows = new WindowsAPI(opts?.windowsHost);
   }
 }
 

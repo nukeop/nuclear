@@ -11,6 +11,7 @@
     "beforeBuildCommand": "cd ../.. && pnpm --filter @nuclearplayer/player build:frontend"
   },
   "app": {
+    "macOSPrivateApi": true,
     "windows": [
       {
         "title": "Nuclear Music Player",

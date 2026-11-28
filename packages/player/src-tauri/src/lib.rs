@@ -16,6 +16,7 @@ mod setup;
 pub mod stream_server;
 #[cfg(windows)]
 mod win_mixer;
+pub mod windows;
 pub mod ytdlp;
 pub mod ytdlp_setup;
 pub mod ytdlp_verify;
@@ -36,7 +37,9 @@ fn maximize_for_gamescope(app: &tauri::App) {
 }
 
 fn typescript_export_config() -> specta_typescript::Typescript {
-    specta_typescript::Typescript::default().header("/* eslint-disable */")
+    specta_typescript::Typescript::default().header(
+        "/* eslint-disable */\nimport type { WindowOptions } from '@tauri-apps/api/window';",
+    )
 }
 
 fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
@@ -73,7 +76,8 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         history::commands::history_first_play_at,
         history::commands::history_top_artists,
         history::commands::history_top_albums,
-        history::commands::history_top_tracks
+        history::commands::history_top_tracks,
+        windows::windows_open
     ])
 }
 

@@ -18,6 +18,7 @@ import { shellHost } from '../../services/shellHost';
 import { streamingHost } from '../../services/streamingHost';
 import { createViewsHost } from '../../services/viewsHost';
 import { widgetRegistry } from '../../services/widgetRegistry';
+import { createWindowsHost } from '../../services/windows/windowsHost';
 import { ytdlpHost } from '../../services/ytdlpHost';
 
 export const createPluginAPI = (
@@ -42,6 +43,7 @@ export const createPluginAPI = (
     lyricsHost,
     navigationHost,
     viewsHost: createViewsHost(pluginId, displayName, () => api),
+    windowsHost: createWindowsHost(pluginId),
     widgetRegistry,
     pluginId,
     loggerHost: createLoggerHost(pluginId),
