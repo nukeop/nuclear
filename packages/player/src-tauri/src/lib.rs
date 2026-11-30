@@ -77,7 +77,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         history::commands::history_top_artists,
         history::commands::history_top_albums,
         history::commands::history_top_tracks,
-        windows::windows_open
+        windows::windows_prepare
     ])
 }
 
@@ -118,6 +118,7 @@ pub fn run() {
         .plugin(tauri_plugin_upload::init())
         .plugin(
             tauri_plugin_window_state::Builder::default()
+                .with_filter(|label| label == "main")
                 .with_state_flags(
                     tauri_plugin_window_state::StateFlags::all()
                         .difference(tauri_plugin_window_state::StateFlags::VISIBLE),
@@ -135,7 +136,9 @@ pub fn run() {
     builder
         .invoke_handler(specta_builder.invoke_handler())
         .manage(profile::DefaultIdentifier(default_identifier))
+        .manage(windows::WaitingWindow::default())
         .setup(move |app| {
+            windows::build_main_window(app.handle())?;
             if let Some(name) = &profile {
                 log::info!("Using profile {name}");
             }

@@ -1,81 +1,100 @@
+import { QueryClient } from '@tanstack/react-query';
+import { createMemoryHistory, createRouter } from '@tanstack/react-router';
 import { invoke } from '@tauri-apps/api/core';
+import {
+  act,
+  render,
+  RenderResult,
+  screen,
+  within,
+} from '@testing-library/react';
+import last from 'lodash-es/last';
 
-import type { NuclearPlugin } from '@nuclearplayer/plugin-sdk';
+import type { NuclearPlugin, WindowOptions } from '@nuclearplayer/plugin-sdk';
 
+import App from '../App';
+import { routeTree } from '../routeTree.gen';
 import { usePluginStore } from '../stores/pluginStore';
+import { useWindowsStore } from '../stores/windowsStore';
 import { NuclearPluginBuilder } from '../test/builders/NuclearPluginBuilder';
-import { pluginSourceWithWindowLoadHook } from '../test/fixtures/windows';
-import { PluginFsMock } from '../test/mocks/plugin-fs';
+import { createWindowComponent } from '../test/fixtures/windows';
 import { mockUuid } from '../test/utils/mockUuid';
-import { seedPlugin, seedPluginFromFolder } from '../test/utils/seedPlugins';
-import { AppData, createPluginFolder } from '../test/utils/testPluginFolder';
+import { seedPlugin } from '../test/utils/seedPlugins';
+import { windowOpenMock } from '../test/utils/windowOpenMock';
 
-const PLUGIN_ID = 'test-plugin';
-const PLUGIN_NAME = 'Test Plugin';
-
-type OpenWindowArgs = {
-  label: string;
-  options: Record<string, unknown>;
+type WindowToOpen = {
+  windowId: string;
+  options: WindowOptions;
 };
-
-const windowLoadHook = vi.fn();
 
 export const PluginWindowsWrapper = {
   reset() {
-    PluginFsMock.reset();
     usePluginStore.setState({ plugins: {} });
+    useWindowsStore.setState({ windows: [], components: [] });
     mockUuid.reset();
     vi.mocked(invoke).mockReset();
-    vi.mocked(invoke).mockResolvedValue(null);
-    vi.stubGlobal('testPluginWindowLoadHook', windowLoadHook);
+    vi.mocked(invoke).mockImplementation(windowOpenMock.invoke);
+    windowOpenMock.reset();
   },
 
-  nextWindowName(name: string) {
-    mockUuid.willReturn(name);
+  async mount(): Promise<RenderResult> {
+    const history = createMemoryHistory({ initialEntries: ['/dashboard'] });
+    const router = createRouter({ routeTree, history });
+    const component = render(
+      <App routerProp={router} queryClientProp={new QueryClient()} />,
+    );
+    await screen.findByTestId('player-workspace-main');
+    return component;
+  },
+
+  nextWindowName(...names: string[]) {
+    mockUuid.willReturn(...names);
   },
 
   async enablePlugin(plugin: NuclearPlugin) {
     await seedPlugin({
-      id: PLUGIN_ID,
-      displayName: PLUGIN_NAME,
+      id: 'test-plugin',
+      displayName: 'Test Plugin',
       instance: plugin,
     });
-    await usePluginStore.getState().enablePlugin(PLUGIN_ID);
+    await usePluginStore.getState().enablePlugin('test-plugin');
   },
 
-  async installAndEnablePlugin(source: string) {
-    createPluginFolder(`${AppData}/plugins/${PLUGIN_ID}`, {
-      id: PLUGIN_ID,
-      displayName: PLUGIN_NAME,
-      main: 'index.js',
-      source,
-    });
-    await seedPluginFromFolder({ id: PLUGIN_ID, displayName: PLUGIN_NAME });
-    await usePluginStore.getState().enablePlugin(PLUGIN_ID);
+  get windowSteps() {
+    return windowOpenMock.steps;
   },
 
-  get openedWindows() {
-    return vi
-      .mocked(invoke)
-      .mock.calls.filter(([command]) => command === 'windows_open')
-      .map(([, args]) => args as OpenWindowArgs);
-  },
+  openedWindow: {
+    async loadPage() {
+      await act(async () => last(windowOpenMock.openedWindows)!.load());
+    },
 
-  get windowLoadHook() {
-    return windowLoadHook;
+    get componentText() {
+      const { document } = last(windowOpenMock.openedWindows)!;
+      return within(document.body).getByTestId('window-component').textContent;
+    },
   },
 
   fixtures: {
-    pluginThatOpensWindow(windowId: string, options: Record<string, unknown>) {
+    pluginThatOpensWindows(windows: WindowToOpen[]) {
       return new NuclearPluginBuilder()
         .withOnEnable(async (api) => {
-          await api.Windows.open(windowId, { options });
+          await Promise.all(
+            windows.map(({ windowId, options }) =>
+              api.Windows.open(windowId, { options }),
+            ),
+          );
         })
         .build();
     },
 
-    pluginWithWindowLoadHook(windowId: string) {
-      return pluginSourceWithWindowLoadHook(windowId);
+    pluginThatRegistersAndOpensWindow(windowId: string) {
+      return new NuclearPluginBuilder()
+        .withOnEnable(async (api) => {
+          api.Windows.register(windowId, createWindowComponent(windowId));
+          await api.Windows.open(windowId, {});
+        })
+        .build();
     },
   },
 };

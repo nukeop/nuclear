@@ -66,7 +66,19 @@ vi.mock('@tauri-apps/plugin-os', () => ({
   platform: () => 'linux',
 }));
 
-vi.mock('@tauri-apps/api/window', () => import('./utils/windowMocks'));
+vi.mock('@tauri-apps/api/window', () => ({
+  getCurrentWindow: () => ({
+    setDecorations: vi.fn(),
+    setMinimizable: vi.fn(),
+    minimize: vi.fn(),
+    toggleMaximize: vi.fn(),
+    close: vi.fn(),
+    startDragging: vi.fn(),
+    isMaximized: vi.fn().mockResolvedValue(false),
+    show: vi.fn().mockResolvedValue(undefined),
+    setFocus: vi.fn(),
+  }),
+}));
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({
   open: () => Promise.resolve(undefined),

@@ -1,7 +1,6 @@
 import type { NuclearPlugin } from '@nuclearplayer/plugin-sdk';
 
 import { createPluginAPI } from '../../services/plugins/createPluginAPI';
-import { PluginLoader } from '../../services/plugins/PluginLoader';
 import { upsertRegistryEntry } from '../../services/plugins/pluginRegistry';
 import { usePluginStore } from '../../stores/pluginStore';
 import { NuclearPluginBuilder } from '../builders/NuclearPluginBuilder';
@@ -54,17 +53,6 @@ export const seedPlugin = async ({
     },
   }));
   await seedRegistryEntry({ id, version, enabled, installationMethod });
-};
-
-export const seedPluginFromFolder = async ({
-  id,
-  version = '1.0.0',
-  ...params
-}: Omit<SeedPluginParams, 'instance'>) => {
-  const { instance } = await new PluginLoader(
-    managedPathFor(id, version),
-  ).load();
-  await seedPlugin({ id, version, instance, ...params });
 };
 
 export const seedRegistryEntry = async ({

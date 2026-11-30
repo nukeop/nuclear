@@ -1,7 +1,7 @@
-import '../test/mocks/plugin-fs';
-
-import { TEST_WINDOW_OPTIONS } from '../test/fixtures/windows';
-import { WindowTemplateWrapper } from '../windowTemplate/WindowTemplate.test-wrapper';
+import {
+  OTHER_TEST_WINDOW_OPTIONS,
+  TEST_WINDOW_OPTIONS,
+} from '../test/fixtures/windows';
 import { PluginWindowsWrapper } from './plugin-windows.test-wrapper';
 
 vi.mock('@tauri-apps/api/core', () => ({
@@ -11,39 +11,80 @@ vi.mock('@tauri-apps/api/core', () => ({
 describe('Plugin windows', () => {
   beforeEach(() => {
     PluginWindowsWrapper.reset();
-    WindowTemplateWrapper.reset();
   });
 
-  it('opens a window with a unique name and the window options of the plugin', async () => {
+  it('opens the portal page in a window with a unique name and the window options of the plugin', async () => {
     PluginWindowsWrapper.nextWindowName('5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70');
 
     await PluginWindowsWrapper.enablePlugin(
-      PluginWindowsWrapper.fixtures.pluginThatOpensWindow(
-        'test-window',
-        TEST_WINDOW_OPTIONS,
-      ),
+      PluginWindowsWrapper.fixtures.pluginThatOpensWindows([
+        { windowId: 'test-window', options: TEST_WINDOW_OPTIONS },
+      ]),
     );
 
-    expect(PluginWindowsWrapper.openedWindows).toEqual([
+    expect(PluginWindowsWrapper.windowSteps).toEqual([
       {
+        step: 'prepare',
         label: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
         options: TEST_WINDOW_OPTIONS,
+      },
+      {
+        step: 'open',
+        url: '/portal-window.html',
+        name: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
       },
     ]);
   });
 
-  it('runs the window load hook of the plugin in its window', async () => {
-    PluginWindowsWrapper.nextWindowName('0b7e4c2a-6f1d-4a8e-9c3b-2d5f7a1e8b94');
-    await PluginWindowsWrapper.installAndEnablePlugin(
-      PluginWindowsWrapper.fixtures.pluginWithWindowLoadHook('test-window'),
+  it('gives each window its own options when a plugin opens several windows at once', async () => {
+    PluginWindowsWrapper.nextWindowName(
+      '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+      '9a2b7c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d',
     );
 
-    await WindowTemplateWrapper.startWindow(
-      '0b7e4c2a-6f1d-4a8e-9c3b-2d5f7a1e8b94',
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatOpensWindows([
+        { windowId: 'test-window', options: TEST_WINDOW_OPTIONS },
+        { windowId: 'other-test-window', options: OTHER_TEST_WINDOW_OPTIONS },
+      ]),
     );
 
-    await vi.waitFor(() =>
-      expect(PluginWindowsWrapper.windowLoadHook).toHaveBeenCalled(),
+    expect(PluginWindowsWrapper.windowSteps).toEqual([
+      {
+        step: 'prepare',
+        label: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+        options: TEST_WINDOW_OPTIONS,
+      },
+      {
+        step: 'open',
+        url: '/portal-window.html',
+        name: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+      },
+      {
+        step: 'prepare',
+        label: '9a2b7c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d',
+        options: OTHER_TEST_WINDOW_OPTIONS,
+      },
+      {
+        step: 'open',
+        url: '/portal-window.html',
+        name: '9a2b7c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d',
+      },
+    ]);
+  });
+
+  it('shows the component the plugin registered for the window in the page loaded in the window', async () => {
+    await PluginWindowsWrapper.mount();
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatRegistersAndOpensWindow(
+        'test-window',
+      ),
+    );
+
+    await PluginWindowsWrapper.openedWindow.loadPage();
+
+    expect(PluginWindowsWrapper.openedWindow.componentText).toBe(
+      'Plugin component in test-window',
     );
   });
 });

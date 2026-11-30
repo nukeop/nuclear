@@ -1,4 +1,8 @@
-import type { OpenWindowRequest, WindowsHost } from '../types/windows';
+import type {
+  OpenWindowRequest,
+  WindowComponent,
+  WindowsHost,
+} from '../types/windows';
 
 export class WindowsAPI {
   #host?: WindowsHost;
@@ -13,6 +17,10 @@ export class WindowsAPI {
       throw new Error('Windows host not available');
     }
     return fn(host);
+  }
+
+  register(windowId: string, component: WindowComponent) {
+    return this.#withHost((host) => host.register(windowId, component));
   }
 
   open(windowId: string, request: OpenWindowRequest) {

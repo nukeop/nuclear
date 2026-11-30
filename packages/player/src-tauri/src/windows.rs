@@ -1,7 +1,12 @@
+use std::sync::Mutex;
+
 use serde::Deserialize;
 use specta::{datatype::DataType, Types};
 use tauri::{
-    command, utils::config::WindowConfig, AppHandle, WebviewUrl, WebviewWindowBuilder,
+    command,
+    utils::config::WindowConfig,
+    webview::{NewWindowFeatures, NewWindowResponse},
+    AppHandle, Manager, State, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry,
 };
 
 #[derive(Deserialize)]
@@ -14,19 +19,78 @@ impl specta::Type for WindowOptions {
     }
 }
 
+#[derive(Default)]
+pub struct WaitingWindow(Mutex<Option<WindowConfig>>);
+
 #[command]
 #[specta::specta]
-pub async fn windows_open(
-    app: AppHandle,
+pub fn windows_prepare(
+    waiting: State<'_, WaitingWindow>,
     label: String,
     options: WindowOptions,
 ) -> Result<(), String> {
     let WindowOptions(mut config) = options;
     config.label = label;
-    config.url = WebviewUrl::App("window.html".into());
-
-    WebviewWindowBuilder::from_config(&app, &config)
-        .and_then(|builder| builder.build())
-        .map_err(|err| err.to_string())?;
+    *waiting.0.lock().map_err(|err| err.to_string())? = Some(config);
     Ok(())
+}
+
+pub fn build_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
+    let config = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|window| window.label == "main")
+        .cloned()
+        .unwrap_or_default();
+
+    let handle = app.clone();
+    WebviewWindowBuilder::from_config(app, &config)?
+        .on_new_window(move |url, features| open_waiting_window(&handle, &url, features))
+        .build()
+}
+
+fn open_waiting_window(
+    app: &AppHandle,
+    url: &Url,
+    features: NewWindowFeatures,
+) -> NewWindowResponse<Wry> {
+    if url.path() != "/portal-window.html" {
+        log::warn!("Refusing to open a window for: {url}. New windows must use the portal window template.");
+        return NewWindowResponse::Deny;
+    }
+
+    let Some(config) = take_waiting(app) else {
+        log::warn!(
+            "Refusing to open a window for: {url}. New windows must use Nuclear's Window API."
+        );
+        return NewWindowResponse::Deny;
+    };
+
+    match build_waiting_window(app, config, features) {
+        Ok(window) => NewWindowResponse::Create { window },
+        Err(err) => {
+            log::error!("Failed to open a window: {err}");
+            NewWindowResponse::Deny
+        }
+    }
+}
+
+fn take_waiting(app: &AppHandle) -> Option<WindowConfig> {
+    let waiting = app.state::<WaitingWindow>();
+    let mut waiting = waiting.0.lock().ok()?;
+    waiting.take()
+}
+
+fn build_waiting_window(
+    app: &AppHandle,
+    mut config: WindowConfig,
+    features: NewWindowFeatures,
+) -> tauri::Result<WebviewWindow> {
+    config.url = WebviewUrl::External("about:blank".parse().expect("about:blank is a valid url"));
+
+    WebviewWindowBuilder::from_config(app, &config)?
+        .window_features(features)
+        .build()
 }

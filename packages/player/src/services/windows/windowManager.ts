@@ -1,25 +1,61 @@
+import type { ComponentType } from 'react';
 import { v4 as uuid } from 'uuid';
 
 import type { WindowOptions } from '@nuclearplayer/plugin-sdk';
 
+import {
+  useWindowsStore,
+  type OpenWindow,
+  type WindowOwner,
+} from '../../stores/windowsStore';
 import { commands } from '../tauri/bindings';
 
-export type WindowOwner =
-  { kind: 'app' } | { kind: 'plugin'; pluginId: string };
-
-type OpenWindow = {
-  label: string;
-  windowId: string;
-  owner: WindowOwner;
-};
-
 class WindowManager {
-  #windows: OpenWindow[] = [];
+  #previousOpen: Promise<void> = Promise.resolve();
 
-  async open(windowId: string, options: WindowOptions, owner: WindowOwner) {
+  register(windowId: string, component: ComponentType, owner: WindowOwner) {
+    useWindowsStore
+      .getState()
+      .registerComponent({ windowId, owner, component });
+  }
+
+  open(windowId: string, options: WindowOptions, owner: WindowOwner) {
+    const opening = this.#previousOpen.then(() =>
+      this.#open(windowId, options, owner),
+    );
+    this.#previousOpen = opening.catch(() => {});
+    return opening;
+  }
+
+  async #open(windowId: string, options: WindowOptions, owner: WindowOwner) {
     const label = uuid();
-    await commands.windowsOpen(label, options);
-    this.#windows.push({ label, windowId, owner });
+    await commands.windowsPrepare(label, options);
+
+    const child = window.open('/portal-window.html', label);
+    if (!child) {
+      throw new Error(`Window ${windowId} could not be opened`);
+    }
+
+    child.addEventListener(
+      'load',
+      () =>
+        this.#onPageLoad({ label, windowId, owner, window: child }, options),
+      { once: true },
+    );
+  }
+
+  #onPageLoad(openWindow: OpenWindow, options: WindowOptions) {
+    const { addWindow, removeWindow } = useWindowsStore.getState();
+
+    if (options.transparent) {
+      openWindow.window.document.body.style.background = 'transparent';
+    }
+    openWindow.window.addEventListener(
+      'pagehide',
+      () => removeWindow(openWindow.label),
+      { once: true },
+    );
+    addWindow(openWindow);
   }
 }
 
