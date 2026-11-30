@@ -23,7 +23,7 @@ pub async fn windows_open(
 ) -> Result<(), String> {
     let WindowOptions(mut config) = options;
     config.label = label;
-    config.url = WebviewUrl::default();
+    config.url = WebviewUrl::App("window.html".into());
 
     WebviewWindowBuilder::from_config(&app, &config)
         .and_then(|builder| builder.build())

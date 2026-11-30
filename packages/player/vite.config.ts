@@ -1,6 +1,7 @@
 /// <reference types="vitest" />
 /// <reference types="vite-plugin-svgr/client" />
 import { execSync } from 'child_process';
+import { resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { codecovVitePlugin } from '@codecov/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
@@ -39,6 +40,14 @@ export default defineConfig(() => ({
       'tw-animate-css/dist': fileURLToPath(
         new URL('./node_modules/tw-animate-css/dist', import.meta.url),
       ),
+    },
+  },
+  build: {
+    rolldownOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        window: resolve(import.meta.dirname, 'window.html'),
+      },
     },
   },
   clearScreen: false,
