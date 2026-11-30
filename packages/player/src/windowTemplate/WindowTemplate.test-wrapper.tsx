@@ -1,6 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import ReactDOM, { type Root } from 'react-dom/client';
 
+import { windowMocks } from '../test/utils/windowMocks';
 import { initWindowTemplate } from './initWindowTemplate';
 
 let mountedRoot: Root | undefined;
@@ -13,9 +14,11 @@ export const WindowTemplateWrapper = {
       mountedRoot = undefined;
     }
     document.body.replaceChildren();
+    windowMocks.reset();
   },
 
-  async startWindow() {
+  async startWindow(label = 'test-window-label') {
+    windowMocks.setCurrentLabel(label);
     const container = document.createElement('div');
     document.body.appendChild(container);
     const root = ReactDOM.createRoot(container);

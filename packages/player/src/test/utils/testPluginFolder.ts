@@ -13,6 +13,7 @@ export type PluginFolderOptions = {
   author?: string;
   permissions?: string[];
   main?: string;
+  source?: string;
 };
 
 export const AppData = '/home/user/.local/share/com.nuclearplayer';
@@ -30,6 +31,7 @@ export const createPluginFolder = (
     author = 'Test Author',
     permissions = [],
     main,
+    source = 'module.exports = { default: {} };',
   } = opts;
 
   const manifest: PluginManifest = {
@@ -46,12 +48,10 @@ export const createPluginFolder = (
 
   PluginFsMock.setReadTextFileByMap({
     [path.join(basePath, 'package.json')]: JSON.stringify(manifest),
-    [path.join(basePath, main ?? 'index.ts')]:
-      'module.exports = { default: {} };',
+    [path.join(basePath, main ?? 'index.ts')]: source,
     [path.join(AppData, 'plugins', id, version, 'package.json')]:
       JSON.stringify(manifest),
-    [path.join(AppData, 'plugins', id, version, main ?? 'index.ts')]:
-      'module.exports = { default: {} };',
+    [path.join(AppData, 'plugins', id, version, main ?? 'index.ts')]: source,
   });
   return manifest;
 };
