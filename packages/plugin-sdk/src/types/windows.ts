@@ -8,18 +8,42 @@ export type OpenWindowRequest<Params = unknown> = {
   params?: Params;
 };
 
-export type WindowComponentProps<Params = unknown> = {
+export type WindowMessageListener<Message = unknown> = (
+  message: Message,
+) => void;
+
+export type WindowMessenger<Outgoing, Incoming> = {
+  send(message: Outgoing): void;
+  listen(listener: WindowMessageListener<Incoming>): () => void;
+};
+
+export type CurrentWindow<
+  ToWindow = unknown,
+  FromWindow = unknown,
+> = WindowMessenger<FromWindow, ToWindow>;
+
+export type WindowHandle<
+  ToWindow = unknown,
+  FromWindow = unknown,
+> = WindowMessenger<ToWindow, FromWindow> & {
+  windowId: string;
+};
+
+export type WindowComponentProps<
+  Params = unknown,
+  ToWindow = unknown,
+  FromWindow = unknown,
+> = {
   windowId: string;
   params: Params;
+  currentWindow: CurrentWindow<ToWindow, FromWindow>;
 };
 
-export type WindowComponent<Params = unknown> = FC<
-  WindowComponentProps<Params>
->;
-
-export type WindowHandle = {
-  windowId: string;
-};
+export type WindowComponent<
+  Params = unknown,
+  ToWindow = unknown,
+  FromWindow = unknown,
+> = FC<WindowComponentProps<Params, ToWindow, FromWindow>>;
 
 export type WindowsHost = {
   register(windowId: string, component: WindowComponent): void;

@@ -1,6 +1,7 @@
 import type {
   OpenWindowRequest,
   WindowComponent,
+  WindowHandle,
   WindowsHost,
 } from '../types/windows';
 
@@ -19,13 +20,24 @@ export class WindowsAPI {
     return fn(host);
   }
 
-  register<Params>(windowId: string, component: WindowComponent<Params>) {
+  register<Params, ToWindow, FromWindow>(
+    windowId: string,
+    component: WindowComponent<Params, ToWindow, FromWindow>,
+  ) {
     return this.#withHost((host) =>
       host.register(windowId, component as WindowComponent),
     );
   }
 
-  open<Params>(windowId: string, request: OpenWindowRequest<Params>) {
-    return this.#withHost((host) => host.open(windowId, request));
+  open<Params, ToWindow, FromWindow>(
+    windowId: string,
+    request: OpenWindowRequest<Params>,
+  ) {
+    return this.#withHost(
+      (host) =>
+        host.open(windowId, request) as Promise<
+          WindowHandle<ToWindow, FromWindow>
+        >,
+    );
   }
 }

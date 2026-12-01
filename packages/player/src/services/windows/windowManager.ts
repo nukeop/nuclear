@@ -15,6 +15,7 @@ import {
   type WindowOwner,
 } from '../../stores/windowsStore';
 import { commands } from '../tauri/bindings';
+import { WindowChannel } from './WindowChannel';
 
 class WindowManager {
   #openQueue: Promise<void> = Promise.resolve();
@@ -41,12 +42,14 @@ class WindowManager {
       throw new Error(`No component registered for window ${windowId}`);
     }
 
+    const channel = new WindowChannel(windowId);
     const newWindow: OpenWindow = {
       label: uuid(),
       windowId,
       owner,
       params,
-      handle: { windowId },
+      handle: channel.handle,
+      currentWindow: channel.currentWindow,
     };
     addWindow(newWindow);
 

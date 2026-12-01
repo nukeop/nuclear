@@ -131,6 +131,35 @@ describe('Plugin windows', () => {
     ]);
   });
 
+  it('delivers messages from the plugin to its window', async () => {
+    await PluginWindowsWrapper.mount();
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatRegistersWindow('test-window'),
+    );
+    const handle =
+      await PluginWindowsWrapper.openWindowFromPlugin('test-window');
+    await PluginWindowsWrapper.openedWindow.loadPage();
+
+    await PluginWindowsWrapper.sendToWindow(handle, 'Hello window');
+
+    expect(PluginWindowsWrapper.openedWindow.messageText).toBe('Hello window');
+  });
+
+  it('delivers messages from a window to its plugin', async () => {
+    await PluginWindowsWrapper.mount();
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatRegistersWindow('test-window'),
+    );
+    const handle =
+      await PluginWindowsWrapper.openWindowFromPlugin('test-window');
+    const received: unknown[] = [];
+    handle.listen((message) => received.push(message));
+
+    await PluginWindowsWrapper.openedWindow.loadPage();
+
+    expect(received).toEqual(['Hello from test-window']);
+  });
+
   it('gives an error when a plugin opens a window id it did not register', async () => {
     await expect(
       PluginWindowsWrapper.enablePlugin(

@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 import type { WindowComponent } from '@nuclearplayer/plugin-sdk';
 
 export const TEST_WINDOW_OPTIONS = {
@@ -18,9 +20,27 @@ export const OTHER_TEST_WINDOW_OPTIONS = {
   alwaysOnTop: false,
 };
 
-export const TestWindowComponent: WindowComponent = ({ windowId, params }) => (
-  <>
-    <div data-testid="window-component">{`Plugin component in ${windowId}`}</div>
-    <div data-testid="window-params">{JSON.stringify(params)}</div>
-  </>
-);
+export const TestWindowComponent: WindowComponent<unknown, string, string> = ({
+  windowId,
+  params,
+  currentWindow,
+}) => {
+  const [message, setMessage] = useState('');
+
+  useEffect(
+    () => currentWindow.listen((received) => setMessage(received)),
+    [currentWindow],
+  );
+
+  useEffect(() => {
+    currentWindow.send(`Hello from ${windowId}`);
+  }, [currentWindow, windowId]);
+
+  return (
+    <>
+      <div data-testid="window-component">{`Plugin component in ${windowId}`}</div>
+      <div data-testid="window-params">{JSON.stringify(params)}</div>
+      <div data-testid="window-message">{message}</div>
+    </>
+  );
+};

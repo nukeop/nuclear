@@ -14,6 +14,7 @@ import last from 'lodash-es/last';
 import type {
   NuclearPlugin,
   OpenWindowRequest,
+  WindowHandle,
   WindowOptions,
 } from '@nuclearplayer/plugin-sdk';
 
@@ -82,6 +83,10 @@ export const PluginWindowsWrapper = {
       .plugins['test-plugin'].api!.Windows.open(windowId, {});
   },
 
+  async sendToWindow(handle: WindowHandle, message: string) {
+    await act(async () => handle.send(message));
+  },
+
   get windowSteps() {
     return windowOpenMock.steps;
   },
@@ -99,6 +104,11 @@ export const PluginWindowsWrapper = {
     get paramsText() {
       const { document } = last(windowOpenMock.openedWindows)!;
       return within(document.body).getByTestId('window-params').textContent;
+    },
+
+    get messageText() {
+      const { document } = last(windowOpenMock.openedWindows)!;
+      return within(document.body).getByTestId('window-message').textContent;
     },
 
     get pageBackground() {
