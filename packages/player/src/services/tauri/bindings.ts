@@ -40,6 +40,7 @@ export const commands = {
 	historyTopAlbums: (range: TimeRange, limit: number) => __TAURI_INVOKE<TopAlbum_Serialize[]>("history_top_albums", { range, limit }),
 	historyTopTracks: (range: TimeRange, limit: number) => __TAURI_INVOKE<TopTrack_Serialize[]>("history_top_tracks", { range, limit }),
 	windowsPrepare: (label: string, options: WindowOptions) => __TAURI_INVOKE<null>("windows_prepare", { label, options }),
+	windowsClose: (label: string) => __TAURI_INVOKE<null>("windows_close", { label }),
 };
 
 /* Types */

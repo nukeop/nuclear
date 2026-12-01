@@ -3,7 +3,8 @@ use std::sync::Mutex;
 use serde::Deserialize;
 use specta::{datatype::DataType, Types};
 use tauri::{
-    command, utils::config::WindowConfig, AppHandle, State, WebviewWindow, WebviewWindowBuilder,
+    command, utils::config::WindowConfig, AppHandle, Manager, State, WebviewWindow,
+    WebviewWindowBuilder,
 };
 
 #[derive(Deserialize)]
@@ -30,6 +31,18 @@ pub fn windows_prepare(
     config.label = label;
     *waiting.0.lock().map_err(|err| err.to_string())? = Some(config);
     Ok(())
+}
+
+#[command]
+#[specta::specta]
+pub fn windows_close(app: AppHandle, label: String) -> Result<(), String> {
+    if label == "main" {
+        return Err("Not allowed to close the main window via the Windows API".into());
+    }
+    let Some(window) = app.get_webview_window(&label) else {
+        return Ok(());
+    };
+    window.close().map_err(|err| err.to_string())
 }
 
 pub fn build_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {

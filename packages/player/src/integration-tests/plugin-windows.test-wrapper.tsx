@@ -42,7 +42,7 @@ export const PluginWindowsWrapper = {
     useWindowsStore.setState({ windows: [], components: [] });
     mockUuid.reset();
     vi.mocked(invoke).mockReset();
-    vi.mocked(invoke).mockImplementation(windowOpenMock.invoke);
+    vi.mocked(invoke).mockResolvedValue(null);
     windowOpenMock.reset();
   },
 
@@ -87,13 +87,17 @@ export const PluginWindowsWrapper = {
     await act(async () => handle.send(message));
   },
 
-  get windowSteps() {
-    return windowOpenMock.steps;
+  async closeFromPlugin(handle: WindowHandle) {
+    await act(async () => handle.close());
   },
 
   openedWindow: {
     async loadPage() {
       await act(async () => last(windowOpenMock.openedWindows)!.load());
+    },
+
+    async close() {
+      await act(async () => last(windowOpenMock.openedWindows)!.close());
     },
 
     get componentText() {

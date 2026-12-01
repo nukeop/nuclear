@@ -77,7 +77,8 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         history::commands::history_top_artists,
         history::commands::history_top_albums,
         history::commands::history_top_tracks,
-        windows::windows_prepare
+        windows::windows_prepare,
+        windows::windows_close
     ])
 }
 

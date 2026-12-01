@@ -1,11 +1,9 @@
 import isEqual from 'lodash-es/isEqual';
 import { create } from 'zustand';
 
-import type {
-  CurrentWindow,
-  WindowComponent,
-  WindowHandle,
-} from '@nuclearplayer/plugin-sdk';
+import type { WindowComponent } from '@nuclearplayer/plugin-sdk';
+
+import type { WindowChannel } from '../services/windows/WindowChannel';
 
 export type WindowOwner =
   { kind: 'app' } | { kind: 'plugin'; pluginId: string };
@@ -18,8 +16,7 @@ type WindowKey = {
 export type OpenWindow = WindowKey & {
   label: string;
   params: unknown;
-  handle: WindowHandle;
-  currentWindow: CurrentWindow;
+  channel: WindowChannel;
   page?: Window;
 };
 

@@ -20,13 +20,17 @@ export type WindowMessenger<Outgoing, Incoming> = {
 export type CurrentWindow<
   ToWindow = unknown,
   FromWindow = unknown,
-> = WindowMessenger<FromWindow, ToWindow>;
+> = WindowMessenger<FromWindow, ToWindow> & {
+  close(): void;
+};
 
 export type WindowHandle<
   ToWindow = unknown,
   FromWindow = unknown,
 > = WindowMessenger<ToWindow, FromWindow> & {
   windowId: string;
+  close(): void;
+  onClose(listener: () => void): () => void;
 };
 
 export type WindowComponentProps<

@@ -1,3 +1,5 @@
+import { invoke } from '@tauri-apps/api/core';
+
 import {
   OTHER_TEST_WINDOW_OPTIONS,
   TEST_WINDOW_OPTIONS,
@@ -22,18 +24,14 @@ describe('Plugin windows', () => {
       ]),
     );
 
-    expect(PluginWindowsWrapper.windowSteps).toEqual([
-      {
-        step: 'prepare',
-        label: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
-        options: TEST_WINDOW_OPTIONS,
-      },
-      {
-        step: 'open',
-        url: '/portal-window.html',
-        name: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
-      },
-    ]);
+    expect(invoke).toHaveBeenCalledWith('windows_prepare', {
+      label: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+      options: TEST_WINDOW_OPTIONS,
+    });
+    expect(window.open).toHaveBeenCalledWith(
+      '/portal-window.html',
+      '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+    );
   });
 
   it('gives each window its own options when a plugin opens several windows at once', async () => {
@@ -49,28 +47,22 @@ describe('Plugin windows', () => {
       ]),
     );
 
-    expect(PluginWindowsWrapper.windowSteps).toEqual([
-      {
-        step: 'prepare',
-        label: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
-        options: TEST_WINDOW_OPTIONS,
-      },
-      {
-        step: 'open',
-        url: '/portal-window.html',
-        name: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
-      },
-      {
-        step: 'prepare',
-        label: '9a2b7c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d',
-        options: OTHER_TEST_WINDOW_OPTIONS,
-      },
-      {
-        step: 'open',
-        url: '/portal-window.html',
-        name: '9a2b7c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d',
-      },
-    ]);
+    expect(invoke).toHaveBeenCalledWith('windows_prepare', {
+      label: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+      options: TEST_WINDOW_OPTIONS,
+    });
+    expect(invoke).toHaveBeenCalledWith('windows_prepare', {
+      label: '9a2b7c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d',
+      options: OTHER_TEST_WINDOW_OPTIONS,
+    });
+    expect(window.open).toHaveBeenCalledWith(
+      '/portal-window.html',
+      '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+    );
+    expect(window.open).toHaveBeenCalledWith(
+      '/portal-window.html',
+      '9a2b7c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d',
+    );
   });
 
   it('shows the component the plugin registered for the window in the page loaded in the window', async () => {
@@ -117,18 +109,7 @@ describe('Plugin windows', () => {
     const secondOpen = PluginWindowsWrapper.openWindowFromPlugin('test-window');
 
     expect(await secondOpen).toBe(await firstOpen);
-    expect(PluginWindowsWrapper.windowSteps).toEqual([
-      {
-        step: 'prepare',
-        label: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
-        options: {},
-      },
-      {
-        step: 'open',
-        url: '/portal-window.html',
-        name: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
-      },
-    ]);
+    expect(window.open).toHaveBeenCalledTimes(1);
   });
 
   it('delivers messages from the plugin to its window', async () => {
@@ -158,6 +139,62 @@ describe('Plugin windows', () => {
     await PluginWindowsWrapper.openedWindow.loadPage();
 
     expect(received).toEqual(['Hello from test-window']);
+  });
+
+  it('opens a new window when the plugin opens a window id that it closed', async () => {
+    PluginWindowsWrapper.nextWindowName(
+      '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+      '9a2b7c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d',
+    );
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatRegistersWindow('test-window'),
+    );
+    const handle =
+      await PluginWindowsWrapper.openWindowFromPlugin('test-window');
+    await PluginWindowsWrapper.openedWindow.loadPage();
+
+    await PluginWindowsWrapper.closeFromPlugin(handle);
+    await PluginWindowsWrapper.openWindowFromPlugin('test-window');
+
+    expect(invoke).toHaveBeenCalledWith('windows_close', {
+      label: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+    });
+    expect(window.open).toHaveBeenLastCalledWith(
+      '/portal-window.html',
+      '9a2b7c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d',
+    );
+  });
+
+  it('tells the plugin when the user closes its window', async () => {
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatRegistersWindow('test-window'),
+    );
+    const handle =
+      await PluginWindowsWrapper.openWindowFromPlugin('test-window');
+    await PluginWindowsWrapper.openedWindow.loadPage();
+    let closed = false;
+    handle.onClose(() => {
+      closed = true;
+    });
+
+    await PluginWindowsWrapper.openedWindow.close();
+
+    expect(closed).toBe(true);
+  });
+
+  it('gives an error when the plugin sends a message to a closed window', async () => {
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatRegistersWindow('test-window'),
+    );
+    const handle =
+      await PluginWindowsWrapper.openWindowFromPlugin('test-window');
+    await PluginWindowsWrapper.openedWindow.loadPage();
+
+    await PluginWindowsWrapper.closeFromPlugin(handle);
+
+    expect(() => handle.send('Hello window')).toThrow(
+      new Error('Window test-window is not open'),
+    );
   });
 
   it('gives an error when a plugin opens a window id it did not register', async () => {

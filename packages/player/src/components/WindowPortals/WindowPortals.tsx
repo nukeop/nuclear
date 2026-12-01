@@ -21,7 +21,7 @@ export const WindowPortals: FC = () => {
         <Component
           windowId={openWindow.windowId}
           params={openWindow.params}
-          currentWindow={openWindow.currentWindow}
+          currentWindow={openWindow.channel.currentWindow}
         />
       </WindowPortal>
     );

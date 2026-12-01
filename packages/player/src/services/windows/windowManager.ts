@@ -36,30 +36,34 @@ class WindowManager {
 
     const openWindow = findOpenWindow(windows, { windowId, owner });
     if (openWindow) {
-      return openWindow.handle;
+      return openWindow.channel.handle;
     }
     if (!findRegisteredComponent(components, { windowId, owner })) {
       throw new Error(`No component registered for window ${windowId}`);
     }
 
-    const channel = new WindowChannel(windowId);
+    const label = uuid();
     const newWindow: OpenWindow = {
-      label: uuid(),
+      label,
       windowId,
       owner,
       params,
-      handle: channel.handle,
-      currentWindow: channel.currentWindow,
+      channel: new WindowChannel(windowId, () => this.#close(newWindow)),
     };
     addWindow(newWindow);
 
     try {
       await this.#inQueue(() => this.#openPage(newWindow, options));
     } catch (error) {
-      removeWindow(newWindow.label);
+      removeWindow(label);
       throw error;
     }
-    return newWindow.handle;
+    return newWindow.channel.handle;
+  }
+
+  async #close(openWindow: OpenWindow) {
+    await commands.windowsClose(openWindow.label);
+    this.#onPageHide(openWindow);
   }
 
   #inQueue(task: () => Promise<void>) {
@@ -68,31 +72,34 @@ class WindowManager {
     return turn;
   }
 
-  async #openPage({ label, windowId }: OpenWindow, options: WindowOptions) {
-    await commands.windowsPrepare(label, options);
+  async #openPage(openWindow: OpenWindow, options: WindowOptions) {
+    await commands.windowsPrepare(openWindow.label, options);
 
-    const page = window.open('/portal-window.html', label);
+    const page = window.open('/portal-window.html', openWindow.label);
     if (!page) {
-      throw new Error(`Window ${windowId} could not be opened`);
+      throw new Error(`Window ${openWindow.windowId} could not be opened`);
     }
 
     page.addEventListener(
       'load',
-      () => this.#onPageLoad(label, page, options),
+      () => this.#onPageLoad(openWindow, page, options),
       { once: true },
     );
   }
 
-  #onPageLoad(label: string, page: Window, options: WindowOptions) {
-    const { setWindowPage, removeWindow } = useWindowsStore.getState();
-
+  #onPageLoad(openWindow: OpenWindow, page: Window, options: WindowOptions) {
     if (options.transparent) {
       page.document.body.style.background = 'transparent';
     }
-    page.addEventListener('pagehide', () => removeWindow(label), {
+    page.addEventListener('pagehide', () => this.#onPageHide(openWindow), {
       once: true,
     });
-    setWindowPage(label, page);
+    useWindowsStore.getState().setWindowPage(openWindow.label, page);
+  }
+
+  #onPageHide({ label, channel }: OpenWindow) {
+    useWindowsStore.getState().removeWindow(label);
+    channel.markClosed();
   }
 }
 
