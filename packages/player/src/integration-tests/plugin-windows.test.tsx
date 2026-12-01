@@ -88,6 +88,22 @@ describe('Plugin windows', () => {
     );
   });
 
+  it('gives a transparent window a page with a transparent background', async () => {
+    await PluginWindowsWrapper.mount();
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatRegistersAndOpensWindow(
+        'test-window',
+        { transparent: true },
+      ),
+    );
+
+    await PluginWindowsWrapper.openedWindow.loadPage();
+
+    expect(PluginWindowsWrapper.openedWindow.pageBackground).toBe(
+      'transparent',
+    );
+  });
+
   it('gives the portal page the theme of the main window', async () => {
     await PluginWindowsWrapper.mount();
     await PluginWindowsWrapper.selectBasicTheme('Aurora');

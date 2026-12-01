@@ -86,6 +86,11 @@ export const PluginWindowsWrapper = {
       return within(document.body).getByTestId('window-component').textContent;
     },
 
+    get pageBackground() {
+      const { document } = last(windowOpenMock.openedWindows)!;
+      return document.body.style.background;
+    },
+
     get themeId() {
       const { document } = last(windowOpenMock.openedWindows)!;
       return document.documentElement.getAttribute('data-theme-id');
@@ -105,11 +110,14 @@ export const PluginWindowsWrapper = {
         .build();
     },
 
-    pluginThatRegistersAndOpensWindow(windowId: string) {
+    pluginThatRegistersAndOpensWindow(
+      windowId: string,
+      options: WindowOptions = {},
+    ) {
       return new NuclearPluginBuilder()
         .withOnEnable(async (api) => {
           api.Windows.register(windowId, createWindowComponent(windowId));
-          await api.Windows.open(windowId, {});
+          await api.Windows.open(windowId, { options });
         })
         .build();
     },
