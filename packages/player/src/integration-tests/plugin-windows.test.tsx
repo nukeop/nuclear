@@ -87,4 +87,32 @@ describe('Plugin windows', () => {
       'Plugin component in test-window',
     );
   });
+
+  it('gives the portal page the theme of the main window', async () => {
+    await PluginWindowsWrapper.mount();
+    await PluginWindowsWrapper.selectBasicTheme('Aurora');
+
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatRegistersAndOpensWindow(
+        'test-window',
+      ),
+    );
+    await PluginWindowsWrapper.openedWindow.loadPage();
+
+    expect(PluginWindowsWrapper.openedWindow.themeId).toBe('nuclear:aurora');
+  });
+
+  it('gives the portal page the new theme when the theme changes in the main window', async () => {
+    await PluginWindowsWrapper.mount();
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatRegistersAndOpensWindow(
+        'test-window',
+      ),
+    );
+    await PluginWindowsWrapper.openedWindow.loadPage();
+
+    await PluginWindowsWrapper.selectBasicTheme('Ember');
+
+    expect(PluginWindowsWrapper.openedWindow.themeId).toBe('nuclear:ember');
+  });
 });

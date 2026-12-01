@@ -8,6 +8,7 @@ import {
   screen,
   within,
 } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import last from 'lodash-es/last';
 
 import type { NuclearPlugin, WindowOptions } from '@nuclearplayer/plugin-sdk';
@@ -21,11 +22,14 @@ import { createWindowComponent } from '../test/fixtures/windows';
 import { mockUuid } from '../test/utils/mockUuid';
 import { seedPlugin } from '../test/utils/seedPlugins';
 import { windowOpenMock } from '../test/utils/windowOpenMock';
+import { ThemesWrapper } from '../views/Themes/Themes.test-wrapper';
 
 type WindowToOpen = {
   windowId: string;
   options: WindowOptions;
 };
+
+const user = userEvent.setup();
 
 export const PluginWindowsWrapper = {
   reset() {
@@ -35,6 +39,14 @@ export const PluginWindowsWrapper = {
     vi.mocked(invoke).mockReset();
     vi.mocked(invoke).mockImplementation(windowOpenMock.invoke);
     windowOpenMock.reset();
+  },
+
+  async selectBasicTheme(name: string) {
+    await user.click(
+      await screen.findByRole('button', { name: 'Preferences' }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Themes' }));
+    await ThemesWrapper.selectBasicTheme(name);
   },
 
   async mount(): Promise<RenderResult> {
@@ -72,6 +84,11 @@ export const PluginWindowsWrapper = {
     get componentText() {
       const { document } = last(windowOpenMock.openedWindows)!;
       return within(document.body).getByTestId('window-component').textContent;
+    },
+
+    get themeId() {
+      const { document } = last(windowOpenMock.openedWindows)!;
+      return document.documentElement.getAttribute('data-theme-id');
     },
   },
 

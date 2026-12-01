@@ -3,10 +3,7 @@ use std::sync::Mutex;
 use serde::Deserialize;
 use specta::{datatype::DataType, Types};
 use tauri::{
-    command,
-    utils::config::WindowConfig,
-    webview::{NewWindowFeatures, NewWindowResponse},
-    AppHandle, Manager, State, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry,
+    command, utils::config::WindowConfig, AppHandle, State, WebviewWindow, WebviewWindowBuilder,
 };
 
 #[derive(Deserialize)]
@@ -45,52 +42,72 @@ pub fn build_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .cloned()
         .unwrap_or_default();
 
-    let handle = app.clone();
-    WebviewWindowBuilder::from_config(app, &config)?
-        .on_new_window(move |url, features| open_waiting_window(&handle, &url, features))
-        .build()
+    let builder = WebviewWindowBuilder::from_config(app, &config)?;
+    #[cfg(desktop)]
+    let builder = new_windows::with_handler(app, builder);
+    builder.build()
 }
 
-fn open_waiting_window(
-    app: &AppHandle,
-    url: &Url,
-    features: NewWindowFeatures,
-) -> NewWindowResponse<Wry> {
-    if url.path() != "/portal-window.html" {
-        log::warn!("Refusing to open a window for: {url}. New windows must use the portal window template.");
-        return NewWindowResponse::Deny;
-    }
-
-    let Some(config) = take_waiting(app) else {
-        log::warn!(
-            "Refusing to open a window for: {url}. New windows must use Nuclear's Window API."
-        );
-        return NewWindowResponse::Deny;
+#[cfg(desktop)]
+mod new_windows {
+    use tauri::{
+        utils::config::WindowConfig,
+        webview::{NewWindowFeatures, NewWindowResponse},
+        AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry,
     };
 
-    match build_waiting_window(app, config, features) {
-        Ok(window) => NewWindowResponse::Create { window },
-        Err(err) => {
-            log::error!("Failed to open a window: {err}");
-            NewWindowResponse::Deny
+    use super::WaitingWindow;
+
+    pub fn with_handler<'a>(
+        app: &AppHandle,
+        builder: WebviewWindowBuilder<'a, Wry, AppHandle>,
+    ) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
+        let handle = app.clone();
+        builder.on_new_window(move |url, features| open_waiting_window(&handle, &url, features))
+    }
+
+    fn open_waiting_window(
+        app: &AppHandle,
+        url: &Url,
+        features: NewWindowFeatures,
+    ) -> NewWindowResponse<Wry> {
+        if url.path() != "/portal-window.html" {
+            log::warn!("Refusing to open a window for: {url}. New windows must use the portal window template.");
+            return NewWindowResponse::Deny;
+        }
+
+        let Some(config) = take_waiting(app) else {
+            log::warn!(
+                "Refusing to open a window for: {url}. New windows must use Nuclear's Window API."
+            );
+            return NewWindowResponse::Deny;
+        };
+
+        match build_waiting_window(app, config, features) {
+            Ok(window) => NewWindowResponse::Create { window },
+            Err(err) => {
+                log::error!("Failed to open a window: {err}");
+                NewWindowResponse::Deny
+            }
         }
     }
-}
 
-fn take_waiting(app: &AppHandle) -> Option<WindowConfig> {
-    let waiting = app.state::<WaitingWindow>();
-    let mut waiting = waiting.0.lock().ok()?;
-    waiting.take()
-}
+    fn take_waiting(app: &AppHandle) -> Option<WindowConfig> {
+        let waiting = app.state::<WaitingWindow>();
+        let mut waiting = waiting.0.lock().ok()?;
+        waiting.take()
+    }
 
-fn build_waiting_window(
-    app: &AppHandle,
-    mut config: WindowConfig,
-    features: NewWindowFeatures,
-) -> tauri::Result<WebviewWindow> {
-    config.url = WebviewUrl::External("about:blank".parse().expect("about:blank is a valid url"));
+    fn build_waiting_window(
+        app: &AppHandle,
+        mut config: WindowConfig,
+        features: NewWindowFeatures,
+    ) -> tauri::Result<WebviewWindow> {
+        config.url =
+            WebviewUrl::External("about:blank".parse().expect("about:blank is a valid url"));
 
-    WebviewWindowBuilder::from_config(app, &config)?
-        .window_features(features)
-        .build()
+        WebviewWindowBuilder::from_config(app, &config)?
+            .window_features(features)
+            .build()
+    }
 }
