@@ -197,6 +197,28 @@ describe('Plugin windows', () => {
     );
   });
 
+  it('closes all windows of the plugin when the plugin is disabled', async () => {
+    PluginWindowsWrapper.nextWindowName(
+      '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+      '9a2b7c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d',
+    );
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatOpensWindows([
+        { windowId: 'test-window', options: TEST_WINDOW_OPTIONS },
+        { windowId: 'other-test-window', options: OTHER_TEST_WINDOW_OPTIONS },
+      ]),
+    );
+
+    await PluginWindowsWrapper.disablePlugin();
+
+    expect(invoke).toHaveBeenCalledWith('windows_close', {
+      label: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+    });
+    expect(invoke).toHaveBeenCalledWith('windows_close', {
+      label: '9a2b7c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d',
+    });
+  });
+
   it('gives an error when a plugin opens a window id it did not register', async () => {
     await expect(
       PluginWindowsWrapper.enablePlugin(

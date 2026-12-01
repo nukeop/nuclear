@@ -1,3 +1,4 @@
+import isEqual from 'lodash-es/isEqual';
 import { v4 as uuid } from 'uuid';
 
 import type {
@@ -59,6 +60,14 @@ class WindowManager {
       throw error;
     }
     return newWindow.channel.handle;
+  }
+
+  async closeOwnedBy(owner: WindowOwner) {
+    const { windows } = useWindowsStore.getState();
+    const owned = windows.filter((openWindow) =>
+      isEqual(openWindow.owner, owner),
+    );
+    await Promise.all(owned.map((openWindow) => this.#close(openWindow)));
   }
 
   async #close(openWindow: OpenWindow) {

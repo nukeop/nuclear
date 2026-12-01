@@ -77,6 +77,12 @@ export const PluginWindowsWrapper = {
     await usePluginStore.getState().enablePlugin('test-plugin');
   },
 
+  async disablePlugin() {
+    await act(async () =>
+      usePluginStore.getState().disablePlugin('test-plugin'),
+    );
+  },
+
   openWindowFromPlugin(windowId: string) {
     return usePluginStore
       .getState()
