@@ -57,26 +57,55 @@ pub fn build_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
 
     let builder = WebviewWindowBuilder::from_config(app, &config)?;
     #[cfg(desktop)]
-    let builder = new_windows::with_handler(app, builder);
-    builder.build()
+    let builder = child_windows::with_handlers(app, builder);
+    let main = builder.build()?;
+    #[cfg(desktop)]
+    child_windows::close_when_destroyed(&main);
+    Ok(main)
 }
 
 #[cfg(desktop)]
-mod new_windows {
+mod child_windows {
     use tauri::{
         utils::config::WindowConfig,
-        webview::{NewWindowFeatures, NewWindowResponse},
-        AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry,
+        webview::{NewWindowFeatures, NewWindowResponse, PageLoadEvent},
+        AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
     };
 
     use super::WaitingWindow;
 
-    pub fn with_handler<'a>(
+    pub fn with_handlers<'a>(
         app: &AppHandle,
         builder: WebviewWindowBuilder<'a, Wry, AppHandle>,
     ) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
         let handle = app.clone();
-        builder.on_new_window(move |url, features| open_waiting_window(&handle, &url, features))
+        builder
+            .on_new_window(move |url, features| open_waiting_window(&handle, &url, features))
+            .on_page_load(|main, payload| {
+                if payload.event() == PageLoadEvent::Started {
+                    close_child_windows(main.app_handle());
+                }
+            })
+    }
+
+    pub fn close_when_destroyed(main: &WebviewWindow) {
+        let app = main.app_handle().clone();
+        main.on_window_event(move |event| {
+            if let WindowEvent::Destroyed = event {
+                close_child_windows(&app);
+            }
+        });
+    }
+
+    fn close_child_windows(app: &AppHandle) {
+        for (label, window) in app.webview_windows() {
+            if label == "main" {
+                continue;
+            }
+            if let Err(err) = window.close() {
+                log::error!("Failed to close window {label}: {err}");
+            }
+        }
     }
 
     fn open_waiting_window(
