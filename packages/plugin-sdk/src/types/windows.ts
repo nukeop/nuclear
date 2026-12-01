@@ -1,6 +1,8 @@
 import type { WindowOptions as TauriWindowOptions } from '@tauri-apps/api/window';
 import type { FC } from 'react';
 
+import type { NuclearPluginAPI } from '../api';
+
 export type WindowOptions = Omit<TauriWindowOptions, 'parent'>;
 
 export type OpenWindowRequest<Params = unknown> = {
@@ -41,6 +43,7 @@ export type WindowComponentProps<
   windowId: string;
   params: Params;
   currentWindow: CurrentWindow<ToWindow, FromWindow>;
+  api: NuclearPluginAPI;
 };
 
 export type WindowComponent<

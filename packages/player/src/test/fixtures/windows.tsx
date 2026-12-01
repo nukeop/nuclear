@@ -20,6 +20,38 @@ export const OTHER_TEST_WINDOW_OPTIONS = {
   alwaysOnTop: false,
 };
 
+export const RAW_GREETING_WINDOW = {
+  windowId: 'greeting',
+  source: `
+    import type { WindowComponentProps } from '@nuclearplayer/plugin-sdk';
+
+    export default function Greeting({ windowId, params }: WindowComponentProps<{ name: string }>) {
+      return <div data-testid="greeting">{'Hello ' + params.name + ' from ' + windowId}</div>;
+    }
+  `,
+};
+
+export const RAW_NOW_PLAYING_WINDOW = {
+  windowId: 'now-playing',
+  source: `
+    import { useEffect, useState } from 'react';
+    import type { WindowComponentProps } from '@nuclearplayer/plugin-sdk';
+
+    export default function NowPlaying({ api }: WindowComponentProps) {
+      const [title, setTitle] = useState('');
+
+      useEffect(() => {
+        api.Queue.getCurrentItem().then((item) => setTitle(item.track.title));
+      }, [api]);
+
+      if (!title) {
+        return null;
+      }
+      return <div data-testid="now-playing">{'Now playing ' + title}</div>;
+    }
+  `,
+};
+
 export const TestWindowComponent: WindowComponent<unknown, string, string> = ({
   windowId,
   params,

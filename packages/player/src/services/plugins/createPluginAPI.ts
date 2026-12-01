@@ -43,7 +43,7 @@ export const createPluginAPI = (
     lyricsHost,
     navigationHost,
     viewsHost: createViewsHost(pluginId, displayName, () => api),
-    windowsHost: createWindowsHost(pluginId),
+    windowsHost: createWindowsHost(pluginId, () => api),
     widgetRegistry,
     pluginId,
     loggerHost: createLoggerHost(pluginId),

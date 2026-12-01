@@ -11,17 +11,18 @@ export const WindowPortals: FC = () => {
   const components = useWindowsStore((state) => state.components);
 
   return windows.map((openWindow) => {
-    const Component = findRegisteredComponent(components, openWindow);
-    if (!Component || !openWindow.page) {
+    const registered = findRegisteredComponent(components, openWindow);
+    if (!registered || !openWindow.page) {
       return null;
     }
 
     return (
       <WindowPortal key={openWindow.label} target={openWindow.page}>
-        <Component
+        <registered.component
           windowId={openWindow.windowId}
           params={openWindow.params}
           currentWindow={openWindow.channel.currentWindow}
+          api={registered.api}
         />
       </WindowPortal>
     );

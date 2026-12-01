@@ -3,7 +3,6 @@ import { v4 as uuid } from 'uuid';
 
 import type {
   OpenWindowRequest,
-  WindowComponent,
   WindowHandle,
   WindowOptions,
 } from '@nuclearplayer/plugin-sdk';
@@ -13,6 +12,7 @@ import {
   findRegisteredComponent,
   useWindowsStore,
   type OpenWindow,
+  type RegisteredComponent,
   type WindowOwner,
 } from '../../stores/windowsStore';
 import { commands } from '../tauri/bindings';
@@ -21,10 +21,8 @@ import { WindowChannel } from './WindowChannel';
 class WindowManager {
   #openQueue: Promise<void> = Promise.resolve();
 
-  register(windowId: string, component: WindowComponent, owner: WindowOwner) {
-    useWindowsStore
-      .getState()
-      .registerComponent({ windowId, owner, component });
+  register(registered: RegisteredComponent) {
+    useWindowsStore.getState().registerComponent(registered);
   }
 
   async open(

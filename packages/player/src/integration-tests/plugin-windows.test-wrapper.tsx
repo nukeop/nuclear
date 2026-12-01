@@ -6,6 +6,7 @@ import {
   render,
   RenderResult,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -21,8 +22,10 @@ import type {
 import App from '../App';
 import { routeTree } from '../routeTree.gen';
 import { usePluginStore } from '../stores/pluginStore';
+import { useQueueStore } from '../stores/queue/queueStore';
 import { useWindowsStore } from '../stores/windowsStore';
 import { NuclearPluginBuilder } from '../test/builders/NuclearPluginBuilder';
+import { createQueueItem } from '../test/fixtures/queue';
 import { TestWindowComponent } from '../test/fixtures/windows';
 import { mockUuid } from '../test/utils/mockUuid';
 import { seedPlugin } from '../test/utils/seedPlugins';
@@ -62,6 +65,15 @@ export const PluginWindowsWrapper = {
     );
     await screen.findByTestId('player-workspace-main');
     return component;
+  },
+
+  initQueue(...titles: string[]) {
+    useQueueStore.setState({
+      items: titles.map(createQueueItem),
+      currentIndex: 0,
+      isReady: true,
+      isLoading: false,
+    });
   },
 
   nextWindowName(...names: string[]) {
@@ -109,6 +121,19 @@ export const PluginWindowsWrapper = {
     get componentText() {
       const { document } = last(windowOpenMock.openedWindows)!;
       return within(document.body).getByTestId('window-component').textContent;
+    },
+
+    get greetingText() {
+      const { document } = last(windowOpenMock.openedWindows)!;
+      return within(document.body).getByTestId('greeting').textContent;
+    },
+
+    async findNowPlayingText() {
+      const { document } = last(windowOpenMock.openedWindows)!;
+      const nowPlaying = await waitFor(() =>
+        within(document.body).getByTestId('now-playing'),
+      );
+      return nowPlaying.textContent;
     },
 
     get paramsText() {

@@ -138,9 +138,17 @@ pub fn list_methods(domain: &str) -> Result<Value, String> {
                 "unregister"
             ]
         }),
+        "Windows" => json!({
+            "domain": "Windows",
+            "description": "Registers React components and opens windows that show them.",
+            "methods": [
+                "register",
+                "open"
+            ]
+        }),
         _ => {
             return Err(format!(
-                "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views."
+                "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views, Windows."
             ))
         }
     };
@@ -750,6 +758,27 @@ pub fn method_details(domain: &str, method: &str) -> Result<Value, String> {
             "returns": "void"
         }),
 
+        ("Windows", "register") => json!({
+            "domain": "Windows",
+            "method": "register",
+            "description": "Registers a React component for windows with this id. To replace the component, call register again with the same id. source is one TSX module. The default export of the module is the component. The props of the component are { windowId, params, currentWindow, api }. The params prop is the value passed to open. The api prop is the same API that views receive. The module can import only react, @nuclearplayer/ui, and @nuclearplayer/plugin-sdk.",
+            "params": [
+                { "name": "windowId", "type": "string" },
+                { "name": "source", "type": "WindowComponentSource" }
+            ],
+            "returns": "void"
+        }),
+        ("Windows", "open") => json!({
+            "domain": "Windows",
+            "method": "open",
+            "description": "Opens a window that shows the component registered for this id. Use request to set window options and params for the component. If a window with this id is open, nothing changes.",
+            "params": [
+                { "name": "windowId", "type": "string" },
+                { "name": "request", "type": "OpenWindowRequest" }
+            ],
+            "returns": "void"
+        }),
+
         _ => {
             let domain_check = list_methods(domain);
             match domain_check {
@@ -770,7 +799,7 @@ pub fn method_details(domain: &str, method: &str) -> Result<Value, String> {
                 }
                 Err(_) => {
                     return Err(format!(
-                        "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views."
+                        "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views, Windows."
                     ));
                 }
             }
@@ -1245,9 +1274,17 @@ pub fn describe_type(type_name: &str) -> Result<Value, String> {
                 "export": { "type": "string", "optional": true, "description": "Name of the export to show on this route. If export is not set, the default export shows." }
             }
         }),
+        "OpenWindowRequest" => json!({
+            "type": "OpenWindowRequest",
+            "description": "Options and component params for a window opened with Windows.open.",
+            "fields": {
+                "options": { "type": "WindowOptions", "optional": true, "description": "Tauri window options, for example title, width, height, resizable, decorations, transparent, and alwaysOnTop." },
+                "params": { "type": "any", "optional": true, "description": "Value passed to the component in its params prop." }
+            }
+        }),
         _ => {
             return Err(format!(
-                "Unknown type: '{type_name}'. Available types: ProviderRef, ArtistCredit, Artwork, ArtworkSet, ArtistRef, AlbumRef, TrackRef, LocalFileInfo, Stream, StreamCandidate, Track, QueueItem, Queue, PlayOrder, PlaylistRef, PlaylistItem, Playlist, PlaylistIndexEntry, PlaylistFolder, SearchParams, SearchResults, Album, ReleaseDate, ArtistBio, ArtistSocialStats, PlaybackState, FavoriteEntry, AttributedResult, StreamResolutionResult, ProviderDescriptor, YtdlpSearchResult, YtdlpStreamInfo, QueueItemStateUpdate, AttributedLyrics, Lyrics, LyricsMetadata, LyricsVocalist, LyricsSection, LyricsLine, LyricsSegment, LineAnnotation, NavigationLocation, RawViewDefinition, RawViewRoute."
+                "Unknown type: '{type_name}'. Available types: ProviderRef, ArtistCredit, Artwork, ArtworkSet, ArtistRef, AlbumRef, TrackRef, LocalFileInfo, Stream, StreamCandidate, Track, QueueItem, Queue, PlayOrder, PlaylistRef, PlaylistItem, Playlist, PlaylistIndexEntry, PlaylistFolder, SearchParams, SearchResults, Album, ReleaseDate, ArtistBio, ArtistSocialStats, PlaybackState, FavoriteEntry, AttributedResult, StreamResolutionResult, ProviderDescriptor, YtdlpSearchResult, YtdlpStreamInfo, QueueItemStateUpdate, AttributedLyrics, Lyrics, LyricsMetadata, LyricsVocalist, LyricsSection, LyricsLine, LyricsSegment, LineAnnotation, NavigationLocation, RawViewDefinition, RawViewRoute, OpenWindowRequest."
             ))
         }
     };

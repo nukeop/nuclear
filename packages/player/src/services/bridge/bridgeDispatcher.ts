@@ -3,11 +3,13 @@ import { apiMeta, ParamMeta } from '@nuclearplayer/plugin-sdk/mcp';
 
 import { createPluginAPI } from '../plugins/createPluginAPI';
 import { hydrateView, RawViewDefinition } from './hydrateView';
+import { hydrateWindowComponent } from './hydrateWindowComponent';
 
 const bridgeApi: NuclearPluginAPI = createPluginAPI('bridge', 'Bridge');
 
 const paramHydrators: Record<string, (value: unknown) => Promise<unknown>> = {
   RawViewDefinition: (value) => hydrateView(value as RawViewDefinition),
+  WindowComponentSource: (value) => hydrateWindowComponent(value as string),
 };
 
 const toArgument = async (

@@ -1,7 +1,10 @@
 import isEqual from 'lodash-es/isEqual';
 import { create } from 'zustand';
 
-import type { WindowComponent } from '@nuclearplayer/plugin-sdk';
+import type {
+  NuclearPluginAPI,
+  WindowComponent,
+} from '@nuclearplayer/plugin-sdk';
 
 import type { WindowChannel } from '../services/windows/WindowChannel';
 
@@ -22,6 +25,7 @@ export type OpenWindow = WindowKey & {
 
 export type RegisteredComponent = WindowKey & {
   component: WindowComponent;
+  api: NuclearPluginAPI;
 };
 
 type WindowsState = {
@@ -41,7 +45,7 @@ const isFor =
 export const findRegisteredComponent = (
   components: RegisteredComponent[],
   key: WindowKey,
-) => components.find(isFor(key))?.component;
+) => components.find(isFor(key));
 
 export const findOpenWindow = (windows: OpenWindow[], key: WindowKey) =>
   windows.find(isFor(key));
