@@ -34,7 +34,7 @@ const isRegisteredFor =
 
 export const findRegisteredComponent = (
   components: RegisteredComponent[],
-  { windowId, owner }: OpenWindow,
+  { windowId, owner }: Pick<OpenWindow, 'windowId' | 'owner'>,
 ) => components.find(isRegisteredFor(windowId, owner))?.component;
 
 export const useWindowsStore = create<WindowsState>((set) => ({

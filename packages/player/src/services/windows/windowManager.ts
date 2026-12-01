@@ -7,6 +7,7 @@ import type {
 } from '@nuclearplayer/plugin-sdk';
 
 import {
+  findRegisteredComponent,
   useWindowsStore,
   type OpenWindow,
   type WindowOwner,
@@ -35,6 +36,11 @@ class WindowManager {
     { options = {}, params }: OpenWindowRequest,
     owner: WindowOwner,
   ) {
+    const { components } = useWindowsStore.getState();
+    if (!findRegisteredComponent(components, { windowId, owner })) {
+      throw new Error(`No component registered for window ${windowId}`);
+    }
+
     const label = uuid();
     await commands.windowsPrepare(label, options);
 

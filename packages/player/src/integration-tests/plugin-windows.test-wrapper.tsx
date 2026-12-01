@@ -110,11 +110,22 @@ export const PluginWindowsWrapper = {
     pluginThatOpensWindows(windows: WindowToOpen[]) {
       return new NuclearPluginBuilder()
         .withOnEnable(async (api) => {
+          windows.forEach(({ windowId }) =>
+            api.Windows.register(windowId, TestWindowComponent),
+          );
           await Promise.all(
             windows.map(({ windowId, options }) =>
               api.Windows.open(windowId, { options }),
             ),
           );
+        })
+        .build();
+    },
+
+    pluginThatOpensUnregisteredWindow(windowId: string) {
+      return new NuclearPluginBuilder()
+        .withOnEnable(async (api) => {
+          await api.Windows.open(windowId, {});
         })
         .build();
     },

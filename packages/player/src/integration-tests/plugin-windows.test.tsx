@@ -107,6 +107,18 @@ describe('Plugin windows', () => {
     );
   });
 
+  it('gives an error when a plugin opens a window id it did not register', async () => {
+    await expect(
+      PluginWindowsWrapper.enablePlugin(
+        PluginWindowsWrapper.fixtures.pluginThatOpensUnregisteredWindow(
+          'test-window',
+        ),
+      ),
+    ).rejects.toThrow(
+      new Error('No component registered for window test-window'),
+    );
+  });
+
   it('gives a transparent window a page with a transparent background', async () => {
     await PluginWindowsWrapper.mount();
     await PluginWindowsWrapper.enablePlugin(
