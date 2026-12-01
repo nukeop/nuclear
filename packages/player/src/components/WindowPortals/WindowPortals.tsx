@@ -18,7 +18,7 @@ export const WindowPortals: FC = () => {
 
     return (
       <WindowPortal key={openWindow.label} target={openWindow.window}>
-        <Component />
+        <Component windowId={openWindow.windowId} params={openWindow.params} />
       </WindowPortal>
     );
   });

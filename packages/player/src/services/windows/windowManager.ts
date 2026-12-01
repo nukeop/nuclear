@@ -1,7 +1,10 @@
-import type { ComponentType } from 'react';
 import { v4 as uuid } from 'uuid';
 
-import type { WindowOptions } from '@nuclearplayer/plugin-sdk';
+import type {
+  OpenWindowRequest,
+  WindowComponent,
+  WindowOptions,
+} from '@nuclearplayer/plugin-sdk';
 
 import {
   useWindowsStore,
@@ -13,21 +16,25 @@ import { commands } from '../tauri/bindings';
 class WindowManager {
   #previousOpen: Promise<void> = Promise.resolve();
 
-  register(windowId: string, component: ComponentType, owner: WindowOwner) {
+  register(windowId: string, component: WindowComponent, owner: WindowOwner) {
     useWindowsStore
       .getState()
       .registerComponent({ windowId, owner, component });
   }
 
-  open(windowId: string, options: WindowOptions, owner: WindowOwner) {
+  open(windowId: string, request: OpenWindowRequest, owner: WindowOwner) {
     const opening = this.#previousOpen.then(() =>
-      this.#open(windowId, options, owner),
+      this.#open(windowId, request, owner),
     );
     this.#previousOpen = opening.catch(() => {});
     return opening;
   }
 
-  async #open(windowId: string, options: WindowOptions, owner: WindowOwner) {
+  async #open(
+    windowId: string,
+    { options = {}, params }: OpenWindowRequest,
+    owner: WindowOwner,
+  ) {
     const label = uuid();
     await commands.windowsPrepare(label, options);
 
@@ -39,7 +46,10 @@ class WindowManager {
     child.addEventListener(
       'load',
       () =>
-        this.#onPageLoad({ label, windowId, owner, window: child }, options),
+        this.#onPageLoad(
+          { label, windowId, owner, params, window: child },
+          options,
+        ),
       { once: true },
     );
   }

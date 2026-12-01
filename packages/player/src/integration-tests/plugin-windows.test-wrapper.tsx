@@ -11,14 +11,18 @@ import {
 import userEvent from '@testing-library/user-event';
 import last from 'lodash-es/last';
 
-import type { NuclearPlugin, WindowOptions } from '@nuclearplayer/plugin-sdk';
+import type {
+  NuclearPlugin,
+  OpenWindowRequest,
+  WindowOptions,
+} from '@nuclearplayer/plugin-sdk';
 
 import App from '../App';
 import { routeTree } from '../routeTree.gen';
 import { usePluginStore } from '../stores/pluginStore';
 import { useWindowsStore } from '../stores/windowsStore';
 import { NuclearPluginBuilder } from '../test/builders/NuclearPluginBuilder';
-import { createWindowComponent } from '../test/fixtures/windows';
+import { TestWindowComponent } from '../test/fixtures/windows';
 import { mockUuid } from '../test/utils/mockUuid';
 import { seedPlugin } from '../test/utils/seedPlugins';
 import { windowOpenMock } from '../test/utils/windowOpenMock';
@@ -86,6 +90,11 @@ export const PluginWindowsWrapper = {
       return within(document.body).getByTestId('window-component').textContent;
     },
 
+    get paramsText() {
+      const { document } = last(windowOpenMock.openedWindows)!;
+      return within(document.body).getByTestId('window-params').textContent;
+    },
+
     get pageBackground() {
       const { document } = last(windowOpenMock.openedWindows)!;
       return document.body.style.background;
@@ -112,12 +121,12 @@ export const PluginWindowsWrapper = {
 
     pluginThatRegistersAndOpensWindow(
       windowId: string,
-      options: WindowOptions = {},
+      request: OpenWindowRequest = {},
     ) {
       return new NuclearPluginBuilder()
         .withOnEnable(async (api) => {
-          api.Windows.register(windowId, createWindowComponent(windowId));
-          await api.Windows.open(windowId, { options });
+          api.Windows.register(windowId, TestWindowComponent);
+          await api.Windows.open(windowId, request);
         })
         .build();
     },

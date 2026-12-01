@@ -1,6 +1,7 @@
 import isEqual from 'lodash-es/isEqual';
-import type { ComponentType } from 'react';
 import { create } from 'zustand';
+
+import type { WindowComponent } from '@nuclearplayer/plugin-sdk';
 
 export type WindowOwner =
   { kind: 'app' } | { kind: 'plugin'; pluginId: string };
@@ -9,13 +10,14 @@ export type OpenWindow = {
   label: string;
   windowId: string;
   owner: WindowOwner;
+  params: unknown;
   window: Window;
 };
 
 export type RegisteredComponent = {
   windowId: string;
   owner: WindowOwner;
-  component: ComponentType;
+  component: WindowComponent;
 };
 
 type WindowsState = {

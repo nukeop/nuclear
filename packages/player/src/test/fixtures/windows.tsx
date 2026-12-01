@@ -18,8 +18,9 @@ export const OTHER_TEST_WINDOW_OPTIONS = {
   alwaysOnTop: false,
 };
 
-export const createWindowComponent =
-  (windowId: string): WindowComponent =>
-  () => (
+export const TestWindowComponent: WindowComponent = ({ windowId, params }) => (
+  <>
     <div data-testid="window-component">{`Plugin component in ${windowId}`}</div>
-  );
+    <div data-testid="window-params">{JSON.stringify(params)}</div>
+  </>
+);

@@ -88,12 +88,31 @@ describe('Plugin windows', () => {
     );
   });
 
+  it('gives the window component its window id and the parameters of open', async () => {
+    await PluginWindowsWrapper.mount();
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatRegistersAndOpensWindow(
+        'test-window',
+        { params: { source: 'test', count: 3 } },
+      ),
+    );
+
+    await PluginWindowsWrapper.openedWindow.loadPage();
+
+    expect(PluginWindowsWrapper.openedWindow.componentText).toBe(
+      'Plugin component in test-window',
+    );
+    expect(PluginWindowsWrapper.openedWindow.paramsText).toBe(
+      '{"source":"test","count":3}',
+    );
+  });
+
   it('gives a transparent window a page with a transparent background', async () => {
     await PluginWindowsWrapper.mount();
     await PluginWindowsWrapper.enablePlugin(
       PluginWindowsWrapper.fixtures.pluginThatRegistersAndOpensWindow(
         'test-window',
-        { transparent: true },
+        { options: { transparent: true } },
       ),
     );
 

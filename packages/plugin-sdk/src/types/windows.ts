@@ -3,11 +3,19 @@ import type { FC } from 'react';
 
 export type WindowOptions = Omit<TauriWindowOptions, 'parent'>;
 
-export type OpenWindowRequest = {
+export type OpenWindowRequest<Params = unknown> = {
   options?: WindowOptions;
+  params?: Params;
 };
 
-export type WindowComponent = FC;
+export type WindowComponentProps<Params = unknown> = {
+  windowId: string;
+  params: Params;
+};
+
+export type WindowComponent<Params = unknown> = FC<
+  WindowComponentProps<Params>
+>;
 
 export type WindowsHost = {
   register(windowId: string, component: WindowComponent): void;

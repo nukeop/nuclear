@@ -19,11 +19,13 @@ export class WindowsAPI {
     return fn(host);
   }
 
-  register(windowId: string, component: WindowComponent) {
-    return this.#withHost((host) => host.register(windowId, component));
+  register<Params>(windowId: string, component: WindowComponent<Params>) {
+    return this.#withHost((host) =>
+      host.register(windowId, component as WindowComponent),
+    );
   }
 
-  open(windowId: string, request: OpenWindowRequest) {
+  open<Params>(windowId: string, request: OpenWindowRequest<Params>) {
     return this.#withHost((host) => host.open(windowId, request));
   }
 }
