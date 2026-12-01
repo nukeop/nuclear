@@ -52,6 +52,22 @@ export const RAW_NOW_PLAYING_WINDOW = {
   `,
 };
 
+export const RAW_MESSAGE_BOARD_WINDOW = {
+  windowId: 'message-board',
+  source: `
+    import { useEffect, useState } from 'react';
+    import type { WindowComponentProps } from '@nuclearplayer/plugin-sdk';
+
+    export default function MessageBoard({ currentWindow }: WindowComponentProps<unknown, string>) {
+      const [message, setMessage] = useState('');
+
+      useEffect(() => currentWindow.listen(setMessage), [currentWindow]);
+
+      return <div data-testid="message-board">{message}</div>;
+    }
+  `,
+};
+
 export const TestWindowComponent: WindowComponent<unknown, string, string> = ({
   windowId,
   params,

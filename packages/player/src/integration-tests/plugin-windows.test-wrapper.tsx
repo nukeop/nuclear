@@ -21,6 +21,7 @@ import type {
 
 import App from '../App';
 import { routeTree } from '../routeTree.gen';
+import { dispatch } from '../services/bridge/bridgeDispatcher';
 import { usePluginStore } from '../stores/pluginStore';
 import { useQueueStore } from '../stores/queue/queueStore';
 import { useWindowsStore } from '../stores/windowsStore';
@@ -109,6 +110,10 @@ export const PluginWindowsWrapper = {
     await act(async () => handle.close());
   },
 
+  async sendFromAgent(windowId: string, message: string) {
+    await act(async () => dispatch('Windows.send', { windowId, message }));
+  },
+
   openedWindow: {
     async loadPage() {
       await act(async () => last(windowOpenMock.openedWindows)!.load());
@@ -126,6 +131,11 @@ export const PluginWindowsWrapper = {
     get greetingText() {
       const { document } = last(windowOpenMock.openedWindows)!;
       return within(document.body).getByTestId('greeting').textContent;
+    },
+
+    get messageBoardText() {
+      const { document } = last(windowOpenMock.openedWindows)!;
+      return within(document.body).getByTestId('message-board').textContent;
     },
 
     async findNowPlayingText() {

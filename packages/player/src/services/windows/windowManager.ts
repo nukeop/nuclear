@@ -60,6 +60,23 @@ class WindowManager {
     return newWindow.channel.handle;
   }
 
+  send(windowId: string, message: unknown, owner: WindowOwner) {
+    const { windows } = useWindowsStore.getState();
+    const openWindow = findOpenWindow(windows, { windowId, owner });
+    if (!openWindow) {
+      throw new Error(`Window ${windowId} is not open`);
+    }
+    openWindow.channel.handle.send(message);
+  }
+
+  async close(windowId: string, owner: WindowOwner) {
+    const { windows } = useWindowsStore.getState();
+    const openWindow = findOpenWindow(windows, { windowId, owner });
+    if (openWindow) {
+      await this.#close(openWindow);
+    }
+  }
+
   async closeOwnedBy(owner: WindowOwner) {
     const { windows } = useWindowsStore.getState();
     const owned = windows.filter((openWindow) =>

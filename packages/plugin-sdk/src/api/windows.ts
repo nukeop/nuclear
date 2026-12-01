@@ -40,4 +40,12 @@ export class WindowsAPI {
         >,
     );
   }
+
+  send<ToWindow>(windowId: string, message: ToWindow) {
+    return this.#withHost((host) => host.send(windowId, message));
+  }
+
+  close(windowId: string) {
+    return this.#withHost((host) => host.close(windowId));
+  }
 }

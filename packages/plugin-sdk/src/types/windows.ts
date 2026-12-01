@@ -55,4 +55,6 @@ export type WindowComponent<
 export type WindowsHost = {
   register(windowId: string, component: WindowComponent): void;
   open(windowId: string, request: OpenWindowRequest): Promise<WindowHandle>;
+  send(windowId: string, message: unknown): void;
+  close(windowId: string): Promise<void>;
 };

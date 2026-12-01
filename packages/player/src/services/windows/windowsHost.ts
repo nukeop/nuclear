@@ -15,4 +15,8 @@ export const createWindowsHost = (
     }),
   open: (windowId, request) =>
     windowManager.open(windowId, request, { kind: 'plugin', pluginId }),
+  send: (windowId, message) =>
+    windowManager.send(windowId, message, { kind: 'plugin', pluginId }),
+  close: (windowId) =>
+    windowManager.close(windowId, { kind: 'plugin', pluginId }),
 });
