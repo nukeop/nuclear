@@ -107,6 +107,30 @@ describe('Plugin windows', () => {
     );
   });
 
+  it('gives the open window when a plugin opens a window id that is already open', async () => {
+    PluginWindowsWrapper.nextWindowName('5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70');
+    await PluginWindowsWrapper.enablePlugin(
+      PluginWindowsWrapper.fixtures.pluginThatRegistersWindow('test-window'),
+    );
+
+    const firstOpen = PluginWindowsWrapper.openWindowFromPlugin('test-window');
+    const secondOpen = PluginWindowsWrapper.openWindowFromPlugin('test-window');
+
+    expect(await secondOpen).toBe(await firstOpen);
+    expect(PluginWindowsWrapper.windowSteps).toEqual([
+      {
+        step: 'prepare',
+        label: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+        options: {},
+      },
+      {
+        step: 'open',
+        url: '/portal-window.html',
+        name: '5d8f0c1e-9b7a-4e2f-8c3d-1a6b4e9f2c70',
+      },
+    ]);
+  });
+
   it('gives an error when a plugin opens a window id it did not register', async () => {
     await expect(
       PluginWindowsWrapper.enablePlugin(

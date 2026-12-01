@@ -1,22 +1,24 @@
 import isEqual from 'lodash-es/isEqual';
 import { create } from 'zustand';
 
-import type { WindowComponent } from '@nuclearplayer/plugin-sdk';
+import type { WindowComponent, WindowHandle } from '@nuclearplayer/plugin-sdk';
 
 export type WindowOwner =
   { kind: 'app' } | { kind: 'plugin'; pluginId: string };
 
-export type OpenWindow = {
-  label: string;
+type WindowKey = {
   windowId: string;
   owner: WindowOwner;
-  params: unknown;
-  window: Window;
 };
 
-export type RegisteredComponent = {
-  windowId: string;
-  owner: WindowOwner;
+export type OpenWindow = WindowKey & {
+  label: string;
+  params: unknown;
+  handle: WindowHandle;
+  page?: Window;
+};
+
+export type RegisteredComponent = WindowKey & {
   component: WindowComponent;
 };
 
@@ -24,18 +26,23 @@ type WindowsState = {
   windows: OpenWindow[];
   components: RegisteredComponent[];
   addWindow: (window: OpenWindow) => void;
+  setWindowPage: (label: string, page: Window) => void;
   removeWindow: (label: string) => void;
   registerComponent: (registered: RegisteredComponent) => void;
 };
 
-const isRegisteredFor =
-  (windowId: string, owner: WindowOwner) => (registered: RegisteredComponent) =>
-    registered.windowId === windowId && isEqual(registered.owner, owner);
+const isFor =
+  ({ windowId, owner }: WindowKey) =>
+  (entry: WindowKey) =>
+    entry.windowId === windowId && isEqual(entry.owner, owner);
 
 export const findRegisteredComponent = (
   components: RegisteredComponent[],
-  { windowId, owner }: Pick<OpenWindow, 'windowId' | 'owner'>,
-) => components.find(isRegisteredFor(windowId, owner))?.component;
+  key: WindowKey,
+) => components.find(isFor(key))?.component;
+
+export const findOpenWindow = (windows: OpenWindow[], key: WindowKey) =>
+  windows.find(isFor(key));
 
 export const useWindowsStore = create<WindowsState>((set) => ({
   windows: [],
@@ -43,6 +50,16 @@ export const useWindowsStore = create<WindowsState>((set) => ({
 
   addWindow: (window) =>
     set((state) => ({ windows: [...state.windows, window] })),
+
+  setWindowPage: (label, page) =>
+    set((state) => ({
+      windows: state.windows.map((window) => {
+        if (window.label !== label) {
+          return window;
+        }
+        return { ...window, page };
+      }),
+    })),
 
   removeWindow: (label) =>
     set((state) => ({
@@ -52,10 +69,7 @@ export const useWindowsStore = create<WindowsState>((set) => ({
   registerComponent: (registered) =>
     set((state) => ({
       components: [
-        ...state.components.filter(
-          (existing) =>
-            !isRegisteredFor(registered.windowId, registered.owner)(existing),
-        ),
+        ...state.components.filter((existing) => !isFor(registered)(existing)),
         registered,
       ],
     })),

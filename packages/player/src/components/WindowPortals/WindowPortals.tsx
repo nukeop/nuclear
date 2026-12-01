@@ -12,12 +12,12 @@ export const WindowPortals: FC = () => {
 
   return windows.map((openWindow) => {
     const Component = findRegisteredComponent(components, openWindow);
-    if (!Component) {
+    if (!Component || !openWindow.page) {
       return null;
     }
 
     return (
-      <WindowPortal key={openWindow.label} target={openWindow.window}>
+      <WindowPortal key={openWindow.label} target={openWindow.page}>
         <Component windowId={openWindow.windowId} params={openWindow.params} />
       </WindowPortal>
     );

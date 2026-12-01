@@ -76,6 +76,12 @@ export const PluginWindowsWrapper = {
     await usePluginStore.getState().enablePlugin('test-plugin');
   },
 
+  openWindowFromPlugin(windowId: string) {
+    return usePluginStore
+      .getState()
+      .plugins['test-plugin'].api!.Windows.open(windowId, {});
+  },
+
   get windowSteps() {
     return windowOpenMock.steps;
   },
@@ -118,6 +124,14 @@ export const PluginWindowsWrapper = {
               api.Windows.open(windowId, { options }),
             ),
           );
+        })
+        .build();
+    },
+
+    pluginThatRegistersWindow(windowId: string) {
+      return new NuclearPluginBuilder()
+        .withOnEnable((api) => {
+          api.Windows.register(windowId, TestWindowComponent);
         })
         .build();
     },

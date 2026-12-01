@@ -3,10 +3,12 @@ import { v4 as uuid } from 'uuid';
 import type {
   OpenWindowRequest,
   WindowComponent,
+  WindowHandle,
   WindowOptions,
 } from '@nuclearplayer/plugin-sdk';
 
 import {
+  findOpenWindow,
   findRegisteredComponent,
   useWindowsStore,
   type OpenWindow,
@@ -15,7 +17,7 @@ import {
 import { commands } from '../tauri/bindings';
 
 class WindowManager {
-  #previousOpen: Promise<void> = Promise.resolve();
+  #openQueue: Promise<void> = Promise.resolve();
 
   register(windowId: string, component: WindowComponent, owner: WindowOwner) {
     useWindowsStore
@@ -23,55 +25,71 @@ class WindowManager {
       .registerComponent({ windowId, owner, component });
   }
 
-  open(windowId: string, request: OpenWindowRequest, owner: WindowOwner) {
-    const opening = this.#previousOpen.then(() =>
-      this.#open(windowId, request, owner),
-    );
-    this.#previousOpen = opening.catch(() => {});
-    return opening;
-  }
-
-  async #open(
+  async open(
     windowId: string,
     { options = {}, params }: OpenWindowRequest,
     owner: WindowOwner,
-  ) {
-    const { components } = useWindowsStore.getState();
+  ): Promise<WindowHandle> {
+    const { windows, components, addWindow, removeWindow } =
+      useWindowsStore.getState();
+
+    const openWindow = findOpenWindow(windows, { windowId, owner });
+    if (openWindow) {
+      return openWindow.handle;
+    }
     if (!findRegisteredComponent(components, { windowId, owner })) {
       throw new Error(`No component registered for window ${windowId}`);
     }
 
-    const label = uuid();
+    const newWindow: OpenWindow = {
+      label: uuid(),
+      windowId,
+      owner,
+      params,
+      handle: { windowId },
+    };
+    addWindow(newWindow);
+
+    try {
+      await this.#inQueue(() => this.#openPage(newWindow, options));
+    } catch (error) {
+      removeWindow(newWindow.label);
+      throw error;
+    }
+    return newWindow.handle;
+  }
+
+  #inQueue(task: () => Promise<void>) {
+    const turn = this.#openQueue.then(task);
+    this.#openQueue = turn.catch(() => {});
+    return turn;
+  }
+
+  async #openPage({ label, windowId }: OpenWindow, options: WindowOptions) {
     await commands.windowsPrepare(label, options);
 
-    const child = window.open('/portal-window.html', label);
-    if (!child) {
+    const page = window.open('/portal-window.html', label);
+    if (!page) {
       throw new Error(`Window ${windowId} could not be opened`);
     }
 
-    child.addEventListener(
+    page.addEventListener(
       'load',
-      () =>
-        this.#onPageLoad(
-          { label, windowId, owner, params, window: child },
-          options,
-        ),
+      () => this.#onPageLoad(label, page, options),
       { once: true },
     );
   }
 
-  #onPageLoad(openWindow: OpenWindow, options: WindowOptions) {
-    const { addWindow, removeWindow } = useWindowsStore.getState();
+  #onPageLoad(label: string, page: Window, options: WindowOptions) {
+    const { setWindowPage, removeWindow } = useWindowsStore.getState();
 
     if (options.transparent) {
-      openWindow.window.document.body.style.background = 'transparent';
+      page.document.body.style.background = 'transparent';
     }
-    openWindow.window.addEventListener(
-      'pagehide',
-      () => removeWindow(openWindow.label),
-      { once: true },
-    );
-    addWindow(openWindow);
+    page.addEventListener('pagehide', () => removeWindow(label), {
+      once: true,
+    });
+    setWindowPage(label, page);
   }
 }
 

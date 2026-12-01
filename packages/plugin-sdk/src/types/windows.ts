@@ -17,7 +17,11 @@ export type WindowComponent<Params = unknown> = FC<
   WindowComponentProps<Params>
 >;
 
+export type WindowHandle = {
+  windowId: string;
+};
+
 export type WindowsHost = {
   register(windowId: string, component: WindowComponent): void;
-  open(windowId: string, request: OpenWindowRequest): Promise<void>;
+  open(windowId: string, request: OpenWindowRequest): Promise<WindowHandle>;
 };
