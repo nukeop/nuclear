@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-01T00:00",
+    "description": "Windows API for plugins and MCP.",
+    "type": "feature",
+    "contributors": ["nukeop"],
+    "tags": [
+      {
+        "label": "Plugins",
+        "color": "purple"
+      }
+    ]
+  },
+  {
     "date": "2026-11-19T00:00",
     "description": "Streaming plugins can now add mime type.",
     "type": "fix",

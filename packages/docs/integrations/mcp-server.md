@@ -87,7 +87,7 @@ Lists available methods in a domain.
 
 | Parameter | Type   | Required | Description                                                                                                            |
 | --------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `domain`  | string | yes      | One of: `Queue`, `Playback`, `Metadata`, `Favorites`, `Playlists`, `Dashboard`, `Providers`, `Lyrics`, `Navigation`, `Views`. |
+| `domain`  | string | yes      | One of: `Queue`, `Playback`, `Metadata`, `Favorites`, `Playlists`, `Dashboard`, `Providers`, `Lyrics`, `Navigation`, `Views`, `Windows`. |
 
 Returns the method names and short descriptions for that domain.
 
@@ -179,6 +179,49 @@ Example: to add a view with two pages, send this input to the `call` tool:
 {% endcode %}
 
 To remove the view, call `Views.unregister` with the input `{ "id": "hello" }`.
+
+## Windows from MCP clients
+
+To register a component for an extra desktop window, call `Windows.register` with `windowId` and `source`. `source` is one TSX module whose default export is the window component.
+
+The props of the component are `{ windowId, params, currentWindow, api }`. The module can import only these packages:
+
+* `react`
+* `@nuclearplayer/ui`
+* `@nuclearplayer/plugin-sdk`
+
+To open the registered window, call `Windows.open(windowId, request)` with optional `options` and `params` inside `request`. To send a message to an open window, call `Windows.send(windowId, message)`. To close an open window, call `Windows.close(windowId)`.
+
+Nuclear keeps windows from MCP clients under the plugin ID `bridge` and does not save them. For more information, see [Windows](../plugins/windows.md).
+
+Example: to register and open a window that shows a message, send these inputs to the `call` tool:
+
+{% code overflow="wrap" %}
+```json
+{
+  "method": "Windows.register",
+  "params": {
+    "windowId": "status",
+    "source": "import { useEffect, useState } from 'react';\nexport default function Status({ params, currentWindow }) {\n  const [text, setText] = useState(params.initialText);\n  useEffect(() => currentWindow.listen(setText), [currentWindow]);\n  return <div className=\"p-4 text-sm\">{text}</div>;\n}"
+  }
+}
+```
+{% endcode %}
+
+{% code overflow="wrap" %}
+```json
+{
+  "method": "Windows.open",
+  "params": {
+    "windowId": "status",
+    "request": {
+      "options": { "title": "Status", "width": 320, "height": 140 },
+      "params": { "initialText": "Ready" }
+    }
+  }
+}
+```
+{% endcode %}
 
 ## Agent skill
 
