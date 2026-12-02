@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use rmcp::{
     handler::server::wrapper::Parameters, model::*, schemars, tool, tool_router,
     ErrorData as McpError,
@@ -7,6 +9,7 @@ use crate::bridge::bridge::Bridge;
 use crate::bridge::types::BridgeError;
 
 use super::metadata;
+use super::skills::EmbeddedSkills;
 
 #[derive(Debug, serde::Deserialize, schemars::JsonSchema)]
 pub struct ListMethodsParams {
@@ -66,12 +69,18 @@ fn metadata_result_to_mcp(
 #[derive(Clone)]
 pub struct NuclearMcpServer {
     pub bridge: Bridge,
+    pub skills: Arc<EmbeddedSkills>,
+    pub version: String,
 }
 
 #[tool_router(vis = "pub(crate)")]
 impl NuclearMcpServer {
-    pub fn new(bridge: Bridge) -> Self {
-        Self { bridge }
+    pub fn new(bridge: Bridge, skills: Arc<EmbeddedSkills>, version: String) -> Self {
+        Self {
+            bridge,
+            skills,
+            version,
+        }
     }
 
     #[tool(

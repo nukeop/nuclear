@@ -223,10 +223,29 @@ Example: to register and open a window that shows a message, send these inputs t
 ```
 {% endcode %}
 
-## Agent skill
+## Agent skills
 
-If your AI tool supports skills (like Claude Code), you can install one that teaches the agent how to use Nuclear's MCP tools, including the discovery workflow, common recipes, and the full API reference.
+The Nuclear MCP server serves five agent skills through the MCP Skills Extension. Clients that support this extension load the skills automatically with no manual setup.
 
-[Download nuclear-mcp.zip](../.gitbook/assets/nuclear-mcp.zip)
+Supported clients (see the [MCP client matrix](https://modelcontextprotocol.io/extensions/client-matrix) for current support):
 
-Unzip it into your skills directory (e.g. `~/.claude/skills/`) and the agent will pick it up automatically.
+* **Claude Code**: Skills appear as `nuclear:<skill>`.
+* **VS Code Copilot**: Supported.
+* **Claude on the web**: Supported.
+* **OpenCode**: Supported behind an experimental flag.
+* **Claude Desktop**: Not supported.
+
+### Available skills
+
+* `nuclear`: Core guide for the MCP tools, discovery workflow, data types, and music providers.
+* `nuclear-playback`: Control audio playback and edit the queue.
+* `nuclear-library`: Create and organize playlists and folders, and manage favorite tracks, albums, and artists.
+* `nuclear-discover`: Search for music, get artist and album details, browse charts and new releases, and get track lyrics.
+* `nuclear-ui`: Navigate pages, add custom sidebar views, and control extra desktop windows.
+
+### Manual installation
+
+For clients that do not support the MCP Skills Extension, install the skills manually:
+
+1. Download [nuclear-skills.zip](https://github.com/nukeop/nuclear/releases/latest/download/nuclear-skills.zip).
+2. Unzip the archive into your client's skills directory (for example, `~/.claude/skills/`).

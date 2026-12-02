@@ -1301,12 +1301,149 @@ pub fn describe_type(type_name: &str) -> Result<Value, String> {
                 "params": { "type": "any", "optional": true, "description": "Value passed to the component in its params prop." }
             }
         }),
+        "WindowComponentSource" => json!({
+            "type": "WindowComponentSource",
+            "description": "TSX source string for one module. Its default export is the window component. It can import only react, @nuclearplayer/ui, and @nuclearplayer/plugin-sdk. The component receives { windowId, params, currentWindow, api }. windowId is the window ID, params comes from OpenWindowRequest, and api is the plugin API. currentWindow has send(message), listen(listener), and close(). listen returns a function that stops the listener."
+        }),
+        "WindowOptions" => window_options(),
         _ => {
             return Err(format!(
-                "Unknown type: '{type_name}'. Available types: ProviderRef, ArtistCredit, Artwork, ArtworkSet, ArtistRef, AlbumRef, TrackRef, LocalFileInfo, Stream, StreamCandidate, Track, QueueItem, Queue, PlayOrder, PlaylistRef, PlaylistItem, Playlist, PlaylistIndexEntry, PlaylistFolder, SearchParams, SearchResults, Album, ReleaseDate, ArtistBio, ArtistSocialStats, PlaybackState, FavoriteEntry, AttributedResult, StreamResolutionResult, ProviderDescriptor, YtdlpSearchResult, YtdlpStreamInfo, QueueItemStateUpdate, AttributedLyrics, Lyrics, LyricsMetadata, LyricsVocalist, LyricsSection, LyricsLine, LyricsSegment, LineAnnotation, NavigationLocation, RawViewDefinition, RawViewRoute, OpenWindowRequest."
+                "Unknown type: '{type_name}'. Available types: ProviderRef, ArtistCredit, Artwork, ArtworkSet, ArtistRef, AlbumRef, TrackRef, LocalFileInfo, Stream, StreamCandidate, Track, QueueItem, Queue, PlayOrder, PlaylistRef, PlaylistItem, Playlist, PlaylistIndexEntry, PlaylistFolder, SearchParams, SearchResults, Album, ReleaseDate, ArtistBio, ArtistSocialStats, PlaybackState, FavoriteEntry, AttributedResult, StreamResolutionResult, ProviderDescriptor, YtdlpSearchResult, YtdlpStreamInfo, QueueItemStateUpdate, AttributedLyrics, Lyrics, LyricsMetadata, LyricsVocalist, LyricsSection, LyricsLine, LyricsSegment, LineAnnotation, NavigationLocation, RawViewDefinition, RawViewRoute, OpenWindowRequest, WindowComponentSource, WindowOptions."
             ))
         }
     };
 
     Ok(result)
+}
+
+fn window_options() -> Value {
+    let size_and_position = json!({
+        "center": { "type": "boolean", "optional": true, "description": "Center the window on the screen." },
+        "x": { "type": "number", "optional": true, "description": "Initial distance from the left edge of the screen. Applies only when y is set." },
+        "y": { "type": "number", "optional": true, "description": "Initial distance from the top edge of the screen. Applies only when x is set." },
+        "width": { "type": "number", "optional": true, "description": "Initial width." },
+        "height": { "type": "number", "optional": true, "description": "Initial height." },
+        "minWidth": { "type": "number", "optional": true, "description": "Minimum width. Applies only when minHeight is set." },
+        "minHeight": { "type": "number", "optional": true, "description": "Minimum height. Applies only when minWidth is set." },
+        "maxWidth": { "type": "number", "optional": true, "description": "Maximum width. Applies only when maxHeight is set." },
+        "maxHeight": { "type": "number", "optional": true, "description": "Maximum height. Applies only when maxWidth is set." },
+        "preventOverflow": { "type": "boolean | { width: number, height: number }", "optional": true, "description": "Keep the new window inside the monitor work area on creation. An object sets a margin." }
+    });
+    let behavior = json!({
+        "title": { "type": "string", "optional": true, "description": "Window title." },
+        "resizable": { "type": "boolean", "optional": true },
+        "fullscreen": { "type": "boolean", "optional": true },
+        "focus": { "type": "boolean", "optional": true, "description": "Focus the window when it opens." },
+        "focusable": { "type": "boolean", "optional": true },
+        "transparent": { "type": "boolean", "optional": true },
+        "maximized": { "type": "boolean", "optional": true, "description": "Open the window maximized." },
+        "visible": { "type": "boolean", "optional": true, "description": "Show the window immediately when it opens." },
+        "decorations": { "type": "boolean", "optional": true, "description": "Show the window borders and title bar." },
+        "alwaysOnTop": { "type": "boolean", "optional": true },
+        "alwaysOnBottom": { "type": "boolean", "optional": true },
+        "contentProtected": { "type": "boolean", "optional": true, "description": "Stop other apps from capturing the window contents." },
+        "skipTaskbar": { "type": "boolean", "optional": true, "description": "Do not show the window in the taskbar." },
+        "maximizable": { "type": "boolean", "optional": true, "description": "Enable the native maximize button. Defaults to true." },
+        "minimizable": { "type": "boolean", "optional": true, "description": "Enable the native minimize button. Defaults to true." },
+        "closable": { "type": "boolean", "optional": true, "description": "Enable the native close button. Defaults to true." },
+        "javascriptDisabled": { "type": "boolean", "optional": true }
+    });
+    let platform_specific = json!({
+        "noRedirectionBitmap": { "type": "boolean", "optional": true, "description": "Windows only. Stops a white flash before a transparent window renders." },
+        "shadow": { "type": "boolean", "optional": true, "description": "Show a window shadow. Not supported on Linux." },
+        "theme": { "type": "\"light\" | \"dark\"", "optional": true, "description": "Initial window theme. Defaults to the system theme. Windows and macOS only." },
+        "titleBarStyle": { "type": "\"visible\" | \"transparent\" | \"overlay\"", "optional": true, "description": "Style of the title bar. macOS only." },
+        "trafficLightPosition": { "type": "{ x: number, y: number }", "optional": true, "description": "Position of the window controls on macOS. Needs titleBarStyle \"overlay\" and decorations true." },
+        "hiddenTitle": { "type": "boolean", "optional": true, "description": "Hide the window title. macOS only." },
+        "tabbingIdentifier": { "type": "string", "optional": true, "description": "Group windows with the same identifier into tabs. macOS only." },
+        "visibleOnAllWorkspaces": { "type": "boolean", "optional": true, "description": "Show the window on all workspaces. Not supported on Windows." },
+        "windowEffects": { "type": "{ effects: string[], state?: string, radius?: number, color?: string | number[], interactive?: boolean }", "optional": true, "description": "Native window effects, such as mica, acrylic, or blur. Needs transparent true. Not supported on Linux." },
+        "backgroundColor": { "type": "string | [number, number, number] | [number, number, number, number] | { red: number, green: number, blue: number, alpha: number }", "optional": true, "description": "Window background color. Windows ignores the alpha channel." },
+        "backgroundThrottling": { "type": "\"disabled\" | \"throttle\" | \"suspend\"", "optional": true, "description": "Webview throttling when the window is in the background. macOS only." },
+        "allowLinkPreview": { "type": "boolean", "optional": true, "description": "Show a link preview on a long press. macOS only." },
+        "scrollBarStyle": { "type": "\"default\" | \"fluentOverlay\"", "optional": true, "description": "Native scrollbar style. fluentOverlay is Windows only." }
+    });
+
+    let mut fields = serde_json::Map::new();
+    for group in [size_and_position, behavior, platform_specific] {
+        if let Value::Object(group_fields) = group {
+            fields.extend(group_fields);
+        }
+    }
+
+    json!({
+        "type": "WindowOptions",
+        "description": "Tauri window options for a window opened with Windows.open. All fields are optional. Sizes and positions are in logical pixels.",
+        "fields": fields
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use super::*;
+
+    const DOMAINS: [&str; 11] = [
+        "Queue",
+        "Playback",
+        "Metadata",
+        "Favorites",
+        "Playlists",
+        "Dashboard",
+        "Providers",
+        "Lyrics",
+        "Navigation",
+        "Views",
+        "Windows",
+    ];
+    const BUILT_IN_TYPES: [&str; 1] = ["Record"];
+
+    fn type_names(type_expression: &str) -> Vec<String> {
+        type_expression
+            .split(|character: char| !character.is_ascii_alphanumeric())
+            .filter(|word| word.starts_with(|first: char| first.is_ascii_uppercase()))
+            .filter(|word| !BUILT_IN_TYPES.contains(word))
+            .map(str::to_string)
+            .collect()
+    }
+
+    fn types_named_by_methods() -> Vec<String> {
+        let mut names = Vec::new();
+        for domain in DOMAINS {
+            let methods = list_methods(domain).unwrap()["methods"].clone();
+            for method in methods.as_array().unwrap() {
+                let details = method_details(domain, method.as_str().unwrap()).unwrap();
+                for param in details["params"].as_array().unwrap() {
+                    names.extend(type_names(param["type"].as_str().unwrap()));
+                }
+                names.extend(type_names(details["returns"].as_str().unwrap()));
+            }
+        }
+        names
+    }
+
+    #[test]
+    fn describes_every_type_that_a_method_or_type_refers_to() {
+        let mut pending = types_named_by_methods();
+        let mut seen = BTreeSet::new();
+        let mut unknown = BTreeSet::new();
+
+        while let Some(name) = pending.pop() {
+            if !seen.insert(name.clone()) {
+                continue;
+            }
+            let Ok(description) = describe_type(&name) else {
+                unknown.insert(name);
+                continue;
+            };
+            if let Some(fields) = description["fields"].as_object() {
+                for field in fields.values() {
+                    pending.extend(type_names(field["type"].as_str().unwrap()));
+                }
+            }
+        }
+
+        assert_eq!(unknown, BTreeSet::<String>::new());
+    }
 }

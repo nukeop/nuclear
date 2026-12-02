@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-02T00:00",
+    "description": "The MCP server now serves agent skills to MCP clients that support them.",
+    "type": "feature",
+    "contributors": ["nukeop"],
+    "tags": [
+      {
+        "label": "MCP",
+        "color": "green"
+      }
+    ]
+  },
+  {
     "date": "2026-12-01T00:00",
     "description": "Windows API for plugins and MCP.",
     "type": "feature",

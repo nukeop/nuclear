@@ -6,7 +6,7 @@ authors = ["nukeop <12746779+nukeop@users.noreply.github.com>"]
 license = "AGPL-3.0-only"
 repository = "https://github.com/nukeop/nuclear"
 edition = "2021"
-rust-version = "1.84"
+rust-version = "1.88"
 
 [lib]
 name = "app_lib"
@@ -36,7 +36,7 @@ percent-encoding = "2.3"
 tempfile = "3.10"
 tauri-plugin-opener = "2"
 fix-path-env = { git = "https://github.com/tauri-apps/fix-path-env-rs" }
-rmcp = { version = "3.6", features = ["server", "transport-streamable-http-server"] }
+rmcp = { version = "3.12", features = ["server", "transport-streamable-http-server"] }
 schemars = "1.0"
 async-stream = "0.3"
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
@@ -53,6 +53,7 @@ specta-typescript = "0.0.15"
 tauri-specta = { version = "=2.0.0-rc.28", features = ["derive", "typescript"] }
 sha2 = "0.11"
 pgp = { version = "0.21", default-features = false }
+yaml_serde = "0.10.7"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = "2.12"
@@ -70,6 +71,6 @@ windows-core = "0.62"
 glib = "0.22"
 
 [dev-dependencies]
-rand = "0.10"
+rand = "0.8"
 tower = { version = "0.5", features = ["util"] }
 

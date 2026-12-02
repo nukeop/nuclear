@@ -217,6 +217,10 @@ jobs:
           --out release-assets
           --repository "$GITHUB_REPOSITORY"
 
+      - name: Package agent skills
+        working-directory: packages/player/src-tauri/skills
+        run: zip -r "$GITHUB_WORKSPACE/release-assets/nuclear-skills.zip" .
+
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -138,7 +138,9 @@ codex mcp add nuclear --url http://127.0.0.1:8800/mcp
 }
 ```
 
-The MCP is designed to be discoverable, but there's a skill you can load to get your AI up to speed: [Nuclear MCP Skill](./packages/docs/.gitbook/assets/nuclear-mcp.zip)
+The MCP is designed to be discoverable. Nuclear also ships agent skills that get your AI up to speed: [Agent skills](./packages/docs/integrations/mcp-server.md#agent-skills).
+
+If your tool doesn't support MCP-bundled skills, you can download them manually from the releases: [nuclear-skills.zip](https://github.com/nukeop/nuclear/releases/latest/download/nuclear-skills.zip)
 
 ## Development
 

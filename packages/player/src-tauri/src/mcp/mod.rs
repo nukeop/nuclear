@@ -1,12 +1,20 @@
 pub mod metadata;
+pub mod skills;
 pub mod tools;
 
 use std::sync::Arc;
 
+use rmcp::model::{
+    GetSkillRequestParams, GetSkillResult, Implementation, ListSkillsResult,
+    PaginatedRequestParams, ReadResourceRequestParams, ReadResourceResponse, ServerCapabilities,
+    ServerConfig,
+};
+use rmcp::service::RequestContext;
 use rmcp::transport::streamable_http_server::{
     session::local::LocalSessionManager, StreamableHttpServerConfig, StreamableHttpService,
 };
-use rmcp::{tool_handler, ServerHandler};
+use rmcp::{tool_handler, ErrorData, RoleServer, ServerHandler};
+use skills::EmbeddedSkills;
 use tauri::{AppHandle, Manager};
 use tokio::sync::{oneshot, Mutex};
 use tokio_util::sync::CancellationToken;
@@ -15,10 +23,50 @@ use tools::NuclearMcpServer;
 const MCP_PORT_START: u16 = 8800;
 const MCP_PORT_END: u16 = 8809;
 
-#[tool_handler(
-    instructions = "Nuclear Music Player MCP server. Use list_methods to discover domains, method_details for parameter info, describe_type for data type shapes, and call to execute methods."
-)]
-impl ServerHandler for NuclearMcpServer {}
+const INSTRUCTIONS: &str = "Nuclear Music Player MCP server. Use list_methods to discover domains, method_details for parameter info, describe_type for data type shapes, and call to execute methods.";
+
+fn server_config(version: &str) -> ServerConfig {
+    ServerConfig::new(
+        ServerCapabilities::builder()
+            .enable_tools()
+            .enable_resources()
+            .enable_skills()
+            .build(),
+    )
+    .with_server_info(Implementation::new("nuclear", version))
+    .with_instructions(INSTRUCTIONS)
+}
+
+#[tool_handler]
+impl ServerHandler for NuclearMcpServer {
+    fn get_info(&self) -> ServerConfig {
+        server_config(&self.version)
+    }
+
+    async fn list_skills(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListSkillsResult, ErrorData> {
+        Ok(self.skills.list_skills())
+    }
+
+    async fn get_skill(
+        &self,
+        request: GetSkillRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<GetSkillResult, ErrorData> {
+        self.skills.get_skill(&request.uri)
+    }
+
+    async fn read_resource(
+        &self,
+        request: ReadResourceRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ReadResourceResponse, ErrorData> {
+        self.skills.read_resource(&request.uri).map(Into::into)
+    }
+}
 
 struct RunningServer {
     task: tauri::async_runtime::JoinHandle<()>,
@@ -40,11 +88,19 @@ impl McpState {
 
 async fn start_server(
     bridge: crate::bridge::bridge::Bridge,
+    version: String,
     ct: CancellationToken,
     ready: oneshot::Sender<Result<u16, String>>,
 ) {
+    let skills = Arc::new(EmbeddedSkills::load());
     let service = StreamableHttpService::new(
-        move || Ok(NuclearMcpServer::new(bridge.clone())),
+        move || {
+            Ok(NuclearMcpServer::new(
+                bridge.clone(),
+                skills.clone(),
+                version.clone(),
+            ))
+        },
         LocalSessionManager::default().into(),
         StreamableHttpServerConfig::default().with_cancellation_token(ct.child_token()),
     );
@@ -87,6 +143,7 @@ pub fn init_mcp(app_handle: AppHandle) {
 #[tauri::command]
 #[specta::specta]
 pub async fn mcp_start(
+    app_handle: AppHandle,
     state: tauri::State<'_, McpState>,
     bridge: tauri::State<'_, crate::bridge::bridge::Bridge>,
 ) -> Result<u16, String> {
@@ -99,8 +156,13 @@ pub async fn mcp_start(
     log::info!("Starting MCP server");
     let ct = CancellationToken::new();
     let (ready_tx, ready_rx) = oneshot::channel();
-    let task =
-        tauri::async_runtime::spawn(start_server(bridge.inner().clone(), ct.clone(), ready_tx));
+    let version = app_handle.package_info().version.to_string();
+    let task = tauri::async_runtime::spawn(start_server(
+        bridge.inner().clone(),
+        version,
+        ct.clone(),
+        ready_tx,
+    ));
 
     match ready_rx.await {
         Ok(Ok(port)) => {
@@ -128,4 +190,28 @@ pub async fn mcp_stop(state: tauri::State<'_, McpState>) -> Result<(), String> {
         log::info!("MCP server already stopped");
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn declares_the_skills_extension_on_top_of_tools_and_resources() {
+        let capabilities = server_config("1.57.0").capabilities;
+
+        assert!(capabilities.tools.is_some());
+        assert!(capabilities.resources.is_some());
+        assert!(capabilities.supports_skills());
+    }
+
+    #[test]
+    fn identifies_itself_as_nuclear_with_the_app_version() {
+        let server_info = server_config("1.57.0").server_info;
+
+        assert_eq!(
+            (server_info.name.as_str(), server_info.version.as_str()),
+            ("nuclear", "1.57.0")
+        );
+    }
 }
