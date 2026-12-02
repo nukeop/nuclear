@@ -1,4 +1,4 @@
-export const version = '1.56.4';
+export const version = '1.57.0';
 export const versionTag = `v${version}`;
 export const releaseTag = `player@${version}`;
 export const releaseUrl = (filename: string) =>
