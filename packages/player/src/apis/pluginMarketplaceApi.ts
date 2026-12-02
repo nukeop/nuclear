@@ -39,7 +39,7 @@ export type MarketplacePlugin = z.infer<typeof MarketplacePluginSchema>;
 
 class PluginRegistryApi extends ApiClient {
   constructor() {
-    super('https://cdn.jsdelivr.net/gh/NuclearPlayer/plugin-registry@master');
+    super('https://cdn.jsdelivr.net/gh/NuclearPlayer/plugin-registry@1');
   }
 
   async getPlugins(): Promise<MarketplacePlugin[]> {

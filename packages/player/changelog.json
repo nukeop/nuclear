@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-12-02T00:00",
+    "description": "New plugins and plugin updates now show up in the plugin store without waiting for the CDN cache to expire.",
+    "type": "fix",
+    "contributors": ["nukeop"],
+    "tags": [
+      {
+        "label": "Plugins",
+        "color": "purple"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02T00:00",
     "description": "The MCP server now serves agent skills to MCP clients that support them.",
     "type": "feature",
     "contributors": ["nukeop"],
