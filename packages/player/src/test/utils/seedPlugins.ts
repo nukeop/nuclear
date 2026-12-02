@@ -1,3 +1,6 @@
+import type { NuclearPlugin } from '@nuclearplayer/plugin-sdk';
+
+import { createPluginAPI } from '../../services/plugins/createPluginAPI';
 import { upsertRegistryEntry } from '../../services/plugins/pluginRegistry';
 import { usePluginStore } from '../../stores/pluginStore';
 import { NuclearPluginBuilder } from '../builders/NuclearPluginBuilder';
@@ -15,6 +18,14 @@ type SeedParams = {
   warnings?: string[];
 };
 
+type SeedPluginParams = Pick<
+  SeedParams,
+  'id' | 'version' | 'enabled' | 'installationMethod'
+> & {
+  displayName?: string;
+  instance?: NuclearPlugin;
+};
+
 const managedPathFor = (id: string, version: string) =>
   `/home/user/.local/share/com.nuclearplayer/plugins/${id}/${version}`;
 
@@ -23,16 +34,21 @@ export const seedPlugin = async ({
   version = '1.0.0',
   enabled = false,
   installationMethod = 'store',
-}: Pick<SeedParams, 'id' | 'version' | 'enabled' | 'installationMethod'>) => {
+  displayName = id,
+  instance = new NuclearPluginBuilder().build(),
+}: SeedPluginParams) => {
   usePluginStore.setState((state) => ({
     plugins: {
       ...state.plugins,
       [id]: new PluginStateBuilder()
         .withId(id)
+        .withDisplayName(displayName)
         .withVersion(version)
+        .withPath(managedPathFor(id, version))
         .withEnabled(enabled)
         .withInstallationMethod(installationMethod)
-        .withInstance(new NuclearPluginBuilder().build())
+        .withInstance(instance)
+        .withApi(createPluginAPI(id, displayName))
         .build(),
     },
   }));

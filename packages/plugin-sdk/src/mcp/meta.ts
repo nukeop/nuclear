@@ -9,6 +9,7 @@ import { ProvidersAPIMeta } from './providers.meta';
 import { QueueAPIMeta } from './queue.meta';
 import { SettingsAPIMeta } from './settings.meta';
 import { ViewsAPIMeta } from './views.meta';
+import { WindowsAPIMeta } from './windows.meta';
 
 export type ParamMeta = {
   name: string;
@@ -41,4 +42,5 @@ export const apiMeta: ApiMeta = {
   Lyrics: LyricsAPIMeta,
   Navigation: NavigationAPIMeta,
   Views: ViewsAPIMeta,
+  Windows: WindowsAPIMeta,
 };
