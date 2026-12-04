@@ -81,6 +81,15 @@
   </requires>
 
   <releases>
+    <release version="1.58.0" date="2026-12-04">
+      <description>
+        <ul>
+          <li>History API for plugins and MCP.</li>
+          <li>New plugins and plugin updates now show up in the plugin store without waiting for the CDN cache to expire.</li>
+          <li>The MCP server now serves agent skills to MCP clients that support them.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.57.0" date="2026-12-02">
       <description>
         <ul>
