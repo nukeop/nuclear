@@ -44,6 +44,7 @@
 * [Queue](plugins/queue.md)
 * [Favorites](plugins/favorites.md)
 * [Playlists](plugins/playlists.md)
+* [History](plugins/history.md)
 * [Playback](plugins/playback.md)
 * [Events](plugins/events.md)
 * [Shell](plugins/shell.md)

@@ -1,6 +1,22 @@
 [
   {
     "date": "2026-12-02T00:00",
+    "description": "History API for plugins and MCP.",
+    "type": "feature",
+    "contributors": ["nukeop"],
+    "tags": [
+      {
+        "label": "Plugins",
+        "color": "purple"
+      },
+      {
+        "label": "MCP",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02T00:00",
     "description": "New plugins and plugin updates now show up in the plugin store without waiting for the CDN cache to expire.",
     "type": "fix",
     "contributors": ["nukeop"],

@@ -87,7 +87,7 @@ Lists available methods in a domain.
 
 | Parameter | Type   | Required | Description                                                                                                            |
 | --------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `domain`  | string | yes      | One of: `Queue`, `Playback`, `Metadata`, `Favorites`, `Playlists`, `Dashboard`, `Providers`, `Lyrics`, `Navigation`, `Views`, `Windows`. |
+| `domain`  | string | yes      | One of: `Queue`, `Playback`, `Metadata`, `Favorites`, `Playlists`, `Dashboard`, `Providers`, `Lyrics`, `Navigation`, `Views`, `Windows`, `History`. |
 
 Returns the method names and short descriptions for that domain.
 
@@ -225,7 +225,7 @@ Example: to register and open a window that shows a message, send these inputs t
 
 ## Agent skills
 
-The Nuclear MCP server serves five agent skills through the MCP Skills Extension. Clients that support this extension load the skills automatically with no manual setup.
+The Nuclear MCP server serves six agent skills through the MCP Skills Extension. Clients that support this extension load the skills automatically with no manual setup.
 
 Supported clients (see the [MCP client matrix](https://modelcontextprotocol.io/extensions/client-matrix) for current support):
 
@@ -240,6 +240,7 @@ Supported clients (see the [MCP client matrix](https://modelcontextprotocol.io/e
 * `nuclear`: Core guide for the MCP tools, discovery workflow, data types, and music providers.
 * `nuclear-playback`: Control audio playback and edit the queue.
 * `nuclear-library`: Create and organize playlists and folders, and manage favorite tracks, albums, and artists.
+* `nuclear-history`: Read listening history, top artists, albums, and tracks, and plain-text listening summaries.
 * `nuclear-discover`: Search for music, get artist and album details, browse charts and new releases, and get track lyrics.
 * `nuclear-ui`: Navigate pages, add custom sidebar views, and control extra desktop windows.
 

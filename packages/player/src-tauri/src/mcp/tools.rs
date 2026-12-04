@@ -42,6 +42,9 @@ fn bridge_result_to_mcp(
     result: Result<serde_json::Value, BridgeError>,
 ) -> Result<CallToolResult, McpError> {
     match result {
+        Ok(serde_json::Value::String(text)) => {
+            Ok(CallToolResult::success(vec![ContentBlock::text(text)]))
+        }
         Ok(data) => Ok(CallToolResult::success(vec![ContentBlock::text(
             serde_json::to_string_pretty(&data).unwrap_or_default(),
         )])),
@@ -85,7 +88,7 @@ impl NuclearMcpServer {
 
     #[tool(
         name = "list_methods",
-        description = "List available methods in a Nuclear API domain. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views, Windows."
+        description = "List available methods in a Nuclear API domain. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views, Windows, History."
     )]
     async fn list_methods(
         &self,

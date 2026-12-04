@@ -483,3 +483,70 @@ Tauri window options for a window opened with `Windows.open`. All fields are opt
 - `javascriptDisabled`: `boolean` (optional)
 - `allowLinkPreview`: `boolean` (optional) - Show a link preview on a long press. macOS only
 - `scrollBarStyle`: `"default" | "fluentOverlay"` (optional) - Native scrollbar style. `fluentOverlay` is Windows only
+
+## HistoryTimeRange
+
+Inclusive time range matched against each play's start time. Milliseconds since epoch.
+
+- `from`: `number` - Start of the range in ms (inclusive)
+- `to`: `number` - End of the range in ms (inclusive)
+
+## HistoryPageRequest
+
+Pagination parameters for `History.getEntries`.
+
+- `limit`: `number` - Maximum number of plays to return in the page
+- `offset`: `number` - Number of newest plays to skip before starting the page
+
+## HistoryPage
+
+One page of listening history entries with the total play count.
+
+- `items`: `HistoryEntry[]` - Plays in the page, newest first
+- `total`: `number` - Total number of recorded plays in the entire history
+
+## HistoryEntry
+
+One recorded play of a track.
+
+- `playId`: `string` - ID of the play
+- `title`: `string` - Track title
+- `artists`: `string[]` - Artist names
+- `albumTitle`: `string | null` - Album title
+- `durationMs`: `number | null` - Track length in ms
+- `artworkUrl`: `string | null` - Artwork URL
+- `provider`: `string | null` - ID of the provider that played the track
+- `providerId`: `string | null` - ID of the track at the provider
+- `startedAt`: `number` - Start time in ms
+- `msPlayed`: `number` - Listening time in ms, without paused time
+- `endReason`: `"finished" | "skipped" | "stopped" | null` - How the play ended, or `null` if it has not ended
+- `endPositionMs`: `number | null` - Track position in ms when the play ended
+
+## TopArtist
+
+An artist with total active listening time and play count over a time range.
+
+- `name`: `string` - Artist name
+- `artworkUrl`: `string | null` - Artwork URL
+- `msPlayed`: `number` - Total active listening time in ms, excluding paused time
+- `plays`: `number` - Number of plays in the range
+
+## TopAlbum
+
+An album with total active listening time and play count over a time range.
+
+- `title`: `string` - Album title
+- `artist`: `string` - Name of the first credited artist
+- `artworkUrl`: `string | null` - Artwork URL
+- `msPlayed`: `number` - Total active listening time in ms, excluding paused time
+- `plays`: `number` - Number of track plays in the range
+
+## TopTrack
+
+A track with total active listening time and play count over a time range.
+
+- `title`: `string` - Track title
+- `artists`: `string[]` - Artist names
+- `artworkUrl`: `string | null` - Artwork URL
+- `msPlayed`: `number` - Total active listening time in ms, excluding paused time
+- `plays`: `number` - Number of plays in the range
