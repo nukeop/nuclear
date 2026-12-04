@@ -3,7 +3,7 @@ import { FC } from 'react';
 import { Box, TopList } from '@nuclearplayer/ui';
 import type { TopListEntry } from '@nuclearplayer/ui';
 
-import { formatListeningDuration } from '../utils/format';
+import { formatListeningDuration } from '../../../services/history/format';
 
 type StatsTopListProps = {
   testId: string;

@@ -2,6 +2,7 @@ import type { DashboardHost } from '../types/dashboard';
 import type { DiscoveryHost } from '../types/discovery';
 import type { EventsHost } from '../types/events';
 import type { FavoritesHost } from '../types/favorites';
+import type { HistoryHost } from '../types/history';
 import type { HttpHost } from '../types/http';
 import type { LoggerHost } from '../types/logger';
 import type { LyricsHost } from '../types/lyrics';
@@ -21,6 +22,7 @@ import { DashboardAPI } from './dashboard';
 import { DiscoveryAPI } from './discovery';
 import { EventsAPI } from './events';
 import { FavoritesAPI } from './favorites';
+import { HistoryAPI } from './history';
 import { HttpAPI } from './http';
 import { LoggerAPI } from './logger';
 import { LyricsAPI } from './lyrics';
@@ -57,6 +59,7 @@ export class NuclearAPI {
   readonly Navigation: NavigationAPI;
   readonly Views: ViewsAPI;
   readonly Windows: WindowsAPI;
+  readonly History: HistoryAPI;
 
   constructor(opts?: {
     settingsHost?: SettingsHost;
@@ -78,6 +81,7 @@ export class NuclearAPI {
     navigationHost?: NavigationHost;
     viewsHost?: ViewsHost;
     windowsHost?: WindowsHost;
+    historyHost?: HistoryHost;
     widgetRegistry?: WidgetRegistry;
     pluginId?: string;
   }) {
@@ -104,6 +108,7 @@ export class NuclearAPI {
     this.Navigation = new NavigationAPI(opts?.navigationHost);
     this.Views = new ViewsAPI(opts?.viewsHost);
     this.Windows = new WindowsAPI(opts?.windowsHost);
+    this.History = new HistoryAPI(opts?.historyHost);
   }
 }
 

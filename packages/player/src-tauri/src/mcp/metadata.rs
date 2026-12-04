@@ -148,9 +148,20 @@ pub fn list_methods(domain: &str) -> Result<Value, String> {
                 "close"
             ]
         }),
+        "History" => json!({
+            "domain": "History",
+            "description": "Access the listening history and stats. Get a plain-text summary (getSummary), paged plays, and top artists, albums, and tracks.",
+            "methods": [
+                "getEntries",
+                "getTopArtists",
+                "getTopAlbums",
+                "getTopTracks",
+                "getSummary"
+            ]
+        }),
         _ => {
             return Err(format!(
-                "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views, Windows."
+                "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views, Windows, History."
             ))
         }
     };
@@ -798,6 +809,54 @@ pub fn method_details(domain: &str, method: &str) -> Result<Value, String> {
             "returns": "void"
         }),
 
+        ("History", "getEntries") => json!({
+            "domain": "History",
+            "method": "getEntries",
+            "description": "Get a page of recorded plays (newest first) with the total play count.",
+            "params": [{ "name": "page", "type": "HistoryPageRequest" }],
+            "returns": "HistoryPage"
+        }),
+        ("History", "getTopArtists") => json!({
+            "domain": "History",
+            "method": "getTopArtists",
+            "description": "Get up to limit top artists by listening time (msPlayed descending, then name ascending) in the range.",
+            "params": [
+                { "name": "range", "type": "HistoryTimeRange" },
+                { "name": "limit", "type": "number" }
+            ],
+            "returns": "TopArtist[]"
+        }),
+        ("History", "getTopAlbums") => json!({
+            "domain": "History",
+            "method": "getTopAlbums",
+            "description": "Get up to limit top albums by listening time (msPlayed descending, then title ascending) in the range, grouped by title and primary artist and excluding tracks without an album title.",
+            "params": [
+                { "name": "range", "type": "HistoryTimeRange" },
+                { "name": "limit", "type": "number" }
+            ],
+            "returns": "TopAlbum[]"
+        }),
+        ("History", "getTopTracks") => json!({
+            "domain": "History",
+            "method": "getTopTracks",
+            "description": "Get up to limit top tracks by listening time (msPlayed descending, then title ascending) in the range.",
+            "params": [
+                { "name": "range", "type": "HistoryTimeRange" },
+                { "name": "limit", "type": "number" }
+            ],
+            "returns": "TopTrack[]"
+        }),
+        ("History", "getSummary") => json!({
+            "domain": "History",
+            "method": "getSummary",
+            "description": "Get a plain-text listening summary for a rolling period ending now (\"week\" 7d, \"month\" 30d, \"year\" 365d, or \"all\" from the start of history) with total time and up to limit (default 10) top artists, albums, and tracks—prefer this for general listening questions and use the JSON methods for structured data or custom ranges.",
+            "params": [
+                { "name": "period", "type": "\"week\" | \"month\" | \"year\" | \"all\"" },
+                { "name": "limit", "type": "number?" }
+            ],
+            "returns": "string"
+        }),
+
         _ => {
             let domain_check = list_methods(domain);
             match domain_check {
@@ -818,7 +877,7 @@ pub fn method_details(domain: &str, method: &str) -> Result<Value, String> {
                 }
                 Err(_) => {
                     return Err(format!(
-                        "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views, Windows."
+                        "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views, Windows, History."
                     ));
                 }
             }
@@ -1306,9 +1365,83 @@ pub fn describe_type(type_name: &str) -> Result<Value, String> {
             "description": "TSX source string for one module. Its default export is the window component. It can import only react, @nuclearplayer/ui, and @nuclearplayer/plugin-sdk. The component receives { windowId, params, currentWindow, api }. windowId is the window ID, params comes from OpenWindowRequest, and api is the plugin API. currentWindow has send(message), listen(listener), and close(). listen returns a function that stops the listener."
         }),
         "WindowOptions" => window_options(),
+        "HistoryTimeRange" => json!({
+            "type": "HistoryTimeRange",
+            "description": "Inclusive time range matched against each play's start time.",
+            "fields": {
+                "from": { "type": "number", "description": "Start of the range in epoch milliseconds (inclusive)." },
+                "to": { "type": "number", "description": "End of the range in epoch milliseconds (inclusive)." }
+            }
+        }),
+        "HistoryPageRequest" => json!({
+            "type": "HistoryPageRequest",
+            "description": "Pagination parameters for History.getEntries.",
+            "fields": {
+                "limit": { "type": "number", "description": "Maximum number of plays to return in the page." },
+                "offset": { "type": "number", "description": "Number of newest plays to skip before starting the page." }
+            }
+        }),
+        "HistoryPage" => json!({
+            "type": "HistoryPage",
+            "description": "One page of listening history entries with the total play count.",
+            "fields": {
+                "items": { "type": "HistoryEntry[]", "description": "Plays in the page, newest first." },
+                "total": { "type": "number", "description": "Total number of recorded plays in the entire history." }
+            }
+        }),
+        "HistoryEntry" => json!({
+            "type": "HistoryEntry",
+            "description": "One recorded play of a track.",
+            "fields": {
+                "playId": { "type": "string", "description": "ID of the play." },
+                "title": { "type": "string", "description": "Track title." },
+                "artists": { "type": "string[]", "description": "Artist names." },
+                "albumTitle": { "type": "string | null", "description": "Album title." },
+                "durationMs": { "type": "number | null", "description": "Track length in milliseconds." },
+                "artworkUrl": { "type": "string | null", "description": "Artwork URL." },
+                "provider": { "type": "string | null", "description": "ID of the provider that played the track." },
+                "providerId": { "type": "string | null", "description": "ID of the track at the provider." },
+                "startedAt": { "type": "number", "description": "Start time in epoch milliseconds." },
+                "msPlayed": { "type": "number", "description": "Listening time in milliseconds, without paused time." },
+                "endReason": { "type": "\"finished\" | \"skipped\" | \"stopped\" | null", "description": "How the play ended, or null if it has not ended." },
+                "endPositionMs": { "type": "number | null", "description": "Track position in milliseconds when the play ended." }
+            }
+        }),
+        "TopArtist" => json!({
+            "type": "TopArtist",
+            "description": "An artist with total active listening time and play count over a time range.",
+            "fields": {
+                "name": { "type": "string", "description": "Artist name." },
+                "artworkUrl": { "type": "string | null", "description": "Artwork URL." },
+                "msPlayed": { "type": "number", "description": "Total active listening time in milliseconds, excluding paused time." },
+                "plays": { "type": "number", "description": "Number of plays in the range." }
+            }
+        }),
+        "TopAlbum" => json!({
+            "type": "TopAlbum",
+            "description": "An album with total active listening time and play count over a time range.",
+            "fields": {
+                "title": { "type": "string", "description": "Album title." },
+                "artist": { "type": "string", "description": "Name of the first credited artist." },
+                "artworkUrl": { "type": "string | null", "description": "Artwork URL." },
+                "msPlayed": { "type": "number", "description": "Total active listening time in milliseconds, excluding paused time." },
+                "plays": { "type": "number", "description": "Number of track plays in the range." }
+            }
+        }),
+        "TopTrack" => json!({
+            "type": "TopTrack",
+            "description": "A track with total active listening time and play count over a time range.",
+            "fields": {
+                "title": { "type": "string", "description": "Track title." },
+                "artists": { "type": "string[]", "description": "Artist names." },
+                "artworkUrl": { "type": "string | null", "description": "Artwork URL." },
+                "msPlayed": { "type": "number", "description": "Total active listening time in milliseconds, excluding paused time." },
+                "plays": { "type": "number", "description": "Number of plays in the range." }
+            }
+        }),
         _ => {
             return Err(format!(
-                "Unknown type: '{type_name}'. Available types: ProviderRef, ArtistCredit, Artwork, ArtworkSet, ArtistRef, AlbumRef, TrackRef, LocalFileInfo, Stream, StreamCandidate, Track, QueueItem, Queue, PlayOrder, PlaylistRef, PlaylistItem, Playlist, PlaylistIndexEntry, PlaylistFolder, SearchParams, SearchResults, Album, ReleaseDate, ArtistBio, ArtistSocialStats, PlaybackState, FavoriteEntry, AttributedResult, StreamResolutionResult, ProviderDescriptor, YtdlpSearchResult, YtdlpStreamInfo, QueueItemStateUpdate, AttributedLyrics, Lyrics, LyricsMetadata, LyricsVocalist, LyricsSection, LyricsLine, LyricsSegment, LineAnnotation, NavigationLocation, RawViewDefinition, RawViewRoute, OpenWindowRequest, WindowComponentSource, WindowOptions."
+                "Unknown type: '{type_name}'. Available types: ProviderRef, ArtistCredit, Artwork, ArtworkSet, ArtistRef, AlbumRef, TrackRef, LocalFileInfo, Stream, StreamCandidate, Track, QueueItem, Queue, PlayOrder, PlaylistRef, PlaylistItem, Playlist, PlaylistIndexEntry, PlaylistFolder, SearchParams, SearchResults, Album, ReleaseDate, ArtistBio, ArtistSocialStats, PlaybackState, FavoriteEntry, AttributedResult, StreamResolutionResult, ProviderDescriptor, YtdlpSearchResult, YtdlpStreamInfo, QueueItemStateUpdate, AttributedLyrics, Lyrics, LyricsMetadata, LyricsVocalist, LyricsSection, LyricsLine, LyricsSegment, LineAnnotation, NavigationLocation, RawViewDefinition, RawViewRoute, OpenWindowRequest, WindowComponentSource, WindowOptions, HistoryTimeRange, HistoryPageRequest, HistoryPage, HistoryEntry, TopArtist, TopAlbum, TopTrack."
             ))
         }
     };
@@ -1384,7 +1517,7 @@ mod tests {
 
     use super::*;
 
-    const DOMAINS: [&str; 11] = [
+    const DOMAINS: [&str; 12] = [
         "Queue",
         "Playback",
         "Metadata",
@@ -1396,6 +1529,7 @@ mod tests {
         "Navigation",
         "Views",
         "Windows",
+        "History",
     ];
     const BUILT_IN_TYPES: [&str; 1] = ["Record"];
 

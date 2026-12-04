@@ -12,10 +12,13 @@ import {
 } from '@nuclearplayer/ui';
 
 import { useCoreSetting } from '../../../hooks/useCoreSetting';
+import {
+  formatHour,
+  formatListeningDuration,
+} from '../../../services/history/format';
 import { useDailyListeningTime } from '../hooks/queries/useDailyListeningTime';
 import { useFirstPlayAt } from '../hooks/queries/useFirstPlayAt';
 import { useHistoryStats } from '../hooks/useHistoryStats';
-import { formatHour, formatListeningDuration } from '../utils/format';
 import type { RangePresetId } from '../utils/rangePresets';
 import { RANGE_PRESET_IDS } from '../utils/rangePresets';
 import { HistoryStatsEmptyState } from './HistoryStatsEmptyState';

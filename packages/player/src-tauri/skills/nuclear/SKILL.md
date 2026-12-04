@@ -20,7 +20,7 @@ Use the `Domain.method` format for method names in `method_details` and `call`.
 
 ## Available domains
 
-Nuclear groups its API into 11 domains. Separate domain skills cover the methods and recipes for each area:
+Nuclear groups its API into 12 domains. Separate domain skills cover the methods and recipes for each area:
 
 | Domain | Skill | Description |
 |--------|-------|-------------|
@@ -29,6 +29,7 @@ Nuclear groups its API into 11 domains. Separate domain skills cover the methods
 | `Playback` | `nuclear-playback` | Play, pause, stop, and seek. Get the playback state. Set volume, mute, shuffle, and repeat. |
 | `Playlists` | `nuclear-library` | Create, edit, delete, and import playlists. Save the queue. Manage playlist folders. |
 | `Favorites` | `nuclear-library` | Add, remove, and check favorite tracks, albums, and artists. |
+| `History` | `nuclear-history` | Read listening history, listening stats, and plain-text listening summaries. |
 | `Metadata` | `nuclear-discover` | Search for music. Fetch artist bios, albums, and top tracks. |
 | `Dashboard` | `nuclear-discover` | Fetch top tracks, top artists, top albums, editorial playlists, and new releases. |
 | `Lyrics` | `nuclear-discover` | Fetch the lyrics of a track. |
