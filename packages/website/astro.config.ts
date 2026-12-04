@@ -9,6 +9,9 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://nuclearplayer.com',
   output: 'static',
+  redirects: {
+    '/downloads': '/download',
+  },
   integrations: [
     react(),
     expressiveCode(),
