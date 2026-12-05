@@ -1,0 +1,142 @@
+name: Build Windows
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    environment: release
+    env:
+      SIGNPATH_ORGANIZATION_ID: d33350af-fb4d-4a3a-a38f-c16eddce4713
+      SIGNPATH_PROJECT_SLUG: nuclear
+      SIGNPATH_SIGNING_POLICY_SLUG: test-signing
+      MAIN_EXE: packages/player/src-tauri/target/release/nuclear-music-player.exe
+      BUNDLE_DIR: packages/player/src-tauri/target/release/bundle
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Extract version from tag
+        run: echo "VERSION=${GITHUB_REF_NAME#player@}" >> "$GITHUB_ENV"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo dependencies
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            packages/player/src-tauri/target/
+          key: ${{ runner.os }}-cargo-v2-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Setup JS
+        uses: ./.github/actions/setup-js
+
+      - name: Compile without bundling
+        run: pnpm tauri build --no-bundle
+
+      - name: Write bundle type markers into one exe copy per installer
+        run: node packages/tools/src/write-bundle-type-markers.ts --binary "$MAIN_EXE" --out signpath/unsigned-exe
+
+      - name: Upload unsigned exes
+        id: upload-unsigned-exe
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: signpath-unsigned-exe
+          path: signpath/unsigned-exe/
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+      - name: Sign exes with SignPath
+        uses: SignPath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ env.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ env.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: Nuclear_Windows
+          github-artifact-id: ${{ steps.upload-unsigned-exe.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signpath/signed-exe
+          parameters: |
+            version: ${{ toJSON(env.VERSION) }}
+
+      - name: Bundle MSI around its signed exe
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          cp signpath/signed-exe/msi/nuclear-music-player.exe "$MAIN_EXE"
+          pnpm tauri bundle --bundles msi
+
+      - name: Bundle NSIS around its signed exe
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          cp signpath/signed-exe/nsis/nuclear-music-player.exe "$MAIN_EXE"
+          pnpm tauri bundle --bundles nsis
+
+      - name: Upload unsigned installers
+        id: upload-unsigned-installers
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: signpath-unsigned-installers
+          path: |
+            ${{ env.BUNDLE_DIR }}/msi/Nuclear_${{ env.VERSION }}_x64_en-US.msi
+            ${{ env.BUNDLE_DIR }}/nsis/Nuclear_${{ env.VERSION }}_x64-setup.exe
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+      - name: Sign installers with SignPath
+        uses: SignPath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ env.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ env.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: installers
+          github-artifact-id: ${{ steps.upload-unsigned-installers.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signpath/signed-installers
+          parameters: |
+            version: ${{ toJSON(env.VERSION) }}
+
+      - name: Replace installers with signed ones
+        run: |
+          cp -r signpath/signed-installers/. "$BUNDLE_DIR/"
+          rm "$BUNDLE_DIR"/msi/*.sig "$BUNDLE_DIR"/nsis/*.sig
+
+      - name: Sign installers for the updater
+        working-directory: packages/player/src-tauri/target/release/bundle
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          pnpm exec tauri signer sign --app-version "$VERSION" "msi/Nuclear_${VERSION}_x64_en-US.msi"
+          pnpm exec tauri signer sign --app-version "$VERSION" "nsis/Nuclear_${VERSION}_x64-setup.exe"
+
+      - name: Upload bundles
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-x64
+          if-no-files-found: error
+          path: |
+            ${{ env.BUNDLE_DIR }}/msi/Nuclear_${{ env.VERSION }}_*.msi*
+            ${{ env.BUNDLE_DIR }}/nsis/Nuclear_${{ env.VERSION }}_*-setup.exe*

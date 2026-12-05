@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <msi-file path="msi/Nuclear_${version}_x64_en-US.msi">
+      <authenticode-sign />
+    </msi-file>
+    <pe-file path="nsis/Nuclear_${version}_x64-setup.exe" product-name="Nuclear" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

@@ -33,10 +33,6 @@ jobs:
             args: ""
             artifact: "linux-x64"
             bundle-dir: "packages/player/src-tauri/target/release/bundle"
-          - platform: "windows-latest"
-            args: ""
-            artifact: "windows-x64"
-            bundle-dir: "packages/player/src-tauri/target/release/bundle"
 
     runs-on: ${{ matrix.platform }}
     environment: release
@@ -118,8 +114,10 @@ jobs:
             ${{ matrix.bundle-dir }}/appimage/Nuclear_${{ env.VERSION }}_*.AppImage*
             ${{ matrix.bundle-dir }}/deb/Nuclear_${{ env.VERSION }}_*.deb*
             ${{ matrix.bundle-dir }}/rpm/Nuclear-${{ env.VERSION }}-*.rpm*
-            ${{ matrix.bundle-dir }}/msi/Nuclear_${{ env.VERSION }}_*.msi*
-            ${{ matrix.bundle-dir }}/nsis/Nuclear_${{ env.VERSION }}_*-setup.exe*
+
+  build-windows:
+    uses: ./.github/workflows/build-windows.yml
+    secrets: inherit
 
   flatpak:
     runs-on: ubuntu-latest
@@ -181,7 +179,7 @@ jobs:
           path: ${{ steps.snapcraft.outputs.snap }}
 
   publish:
-    needs: [build, flatpak, snap]
+    needs: [build, build-windows, flatpak, snap]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -204,6 +202,9 @@ jobs:
         uses: actions/download-artifact@v8.0.2
         with:
           path: artifacts
+
+      - name: Remove temporary signing artifacts
+        run: rm -rf artifacts/signpath-unsigned-*
 
       - name: Generate release notes
         run: node packages/tools/src/generate-release-notes.mjs "$VERSION" > release-notes.md
