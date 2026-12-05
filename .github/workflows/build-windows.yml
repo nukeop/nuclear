@@ -126,13 +126,13 @@ jobs:
           rm "$BUNDLE_DIR"/msi/*.sig "$BUNDLE_DIR"/nsis/*.sig
 
       - name: Sign installers for the updater
-        working-directory: packages/player/src-tauri/target/release/bundle
+        working-directory: packages/player
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
-          pnpm exec tauri signer sign --app-version "$VERSION" "msi/Nuclear_${VERSION}_x64_en-US.msi"
-          pnpm exec tauri signer sign --app-version "$VERSION" "nsis/Nuclear_${VERSION}_x64-setup.exe"
+          pnpm tauri signer sign --app-version "$VERSION" "src-tauri/target/release/bundle/msi/Nuclear_${VERSION}_x64_en-US.msi"
+          pnpm tauri signer sign --app-version "$VERSION" "src-tauri/target/release/bundle/nsis/Nuclear_${VERSION}_x64-setup.exe"
 
       - name: Upload bundles
         uses: actions/upload-artifact@v7.0.2
