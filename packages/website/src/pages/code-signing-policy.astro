@@ -1,0 +1,74 @@
+---
+import Box from '../components/Box.astro';
+import TextLink from '../components/TextLink.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Code Signing Policy - Nuclear Music Player';
+const description = 'How Nuclear releases are code signed, and by whom.';
+
+const roles = [
+  { role: 'Committers', duty: 'Change the source code' },
+  { role: 'Reviewers', duty: 'Review changes from other contributors' },
+  { role: 'Approvers', duty: 'Approve each release for signing' },
+];
+---
+
+<BaseLayout title={title} description={description}>
+  <main class="bg-muted w-full">
+    <div class="mx-auto w-full max-w-3xl px-4 py-16 md:px-8">
+      <h1 class="font-heading mb-12 text-center text-4xl font-black tracking-widest uppercase">
+        Code signing policy
+      </h1>
+
+      <section class="mb-10">
+        <h2 class="font-heading mb-4 text-xl font-black tracking-wide uppercase">
+          Signing
+        </h2>
+        <Box class="px-5 py-4 leading-relaxed">
+          <p>
+            Windows releases are signed. Free code signing provided by{' '}
+            <TextLink href="https://about.signpath.io/">SignPath.io</TextLink>,
+            certificate by{' '}
+            <TextLink href="https://signpath.org/">SignPath Foundation</TextLink>.
+          </p>
+        </Box>
+      </section>
+
+      <section class="mb-10">
+        <h2 class="font-heading mb-4 text-xl font-black tracking-wide uppercase">
+          Team roles
+        </h2>
+        <Box class="px-5 py-4">
+          <dl class="grid grid-cols-[auto_1fr_auto] gap-x-6 gap-y-3">
+            {roles.map(({ role, duty }) => (
+              <>
+                <dt class="font-bold">{role}</dt>
+                <dd class="text-foreground/70">{duty}</dd>
+                <dd>
+                  <TextLink href="https://github.com/nukeop">nukeop</TextLink>
+                </dd>
+              </>
+            ))}
+          </dl>
+        </Box>
+      </section>
+
+      <section>
+        <h2 class="font-heading mb-4 text-xl font-black tracking-wide uppercase">
+          Privacy
+        </h2>
+        <Box class="px-5 py-4 leading-relaxed">
+          <p>
+            See the{' '}
+            <TextLink
+              href="https://docs.nuclearplayer.com/nuclear/core-concepts/stream-verification#privacy"
+            >
+              stream verification privacy
+            </TextLink>{' '}
+            section in the documentation.
+          </p>
+        </Box>
+      </section>
+    </div>
+  </main>
+</BaseLayout>

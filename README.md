@@ -180,6 +180,14 @@ pnpm storybook      # Run Storybook
 - [Mastodon](https://fosstodon.org/@nuclearplayer)
 - [Discussions](https://github.com/nukeop/nuclear/discussions)
 
+## Code signing policy
+
+Windows releases are signed. Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- Committers and reviewers: [nukeop](https://github.com/nukeop)
+- Approvers: [nukeop](https://github.com/nukeop)
+- Privacy: [stream verification privacy](https://docs.nuclearplayer.com/nuclear/core-concepts/stream-verification#privacy)
+
 ## License
 
 AGPL-3.0. See [LICENSE](LICENSE).
