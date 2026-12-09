@@ -7,7 +7,12 @@ import type {
 } from '@nuclearplayer/model';
 
 export type PlaylistSortBy =
-  'custom' | 'name' | 'dateAdded' | 'dateModified' | 'trackCount' | 'duration';
+  | 'custom'
+  | 'name'
+  | 'dateAdded'
+  | 'dateModified'
+  | 'trackCount'
+  | 'duration';
 
 export type SortDirection = 'asc' | 'desc';
 

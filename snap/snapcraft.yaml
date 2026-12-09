@@ -19,7 +19,7 @@ apps:
     desktop: usr/share/applications/Nuclear.desktop
     extensions: [gnome]
     environment:
-      ALWAYS_USE_PULSEAUDIO: "1"
+      ALWAYS_USE_PULSEAUDIO: '1'
     plugs:
       - network
       - network-status

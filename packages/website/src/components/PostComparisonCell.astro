@@ -39,17 +39,15 @@ const mark = marks.get(value);
 
 <td class="border-border border-t-2 px-4 py-3 text-center">
   {typeof value === 'string' && <span class="font-bold">{value}</span>}
-  {
-    mark && (
-      <span
-        class:list={[
-          'themed-border border-border inline-flex size-7 items-center justify-center rounded-md',
-          mark.classes,
-        ]}
-      >
-        <mark.Icon className="size-4" strokeWidth={3} aria-hidden="true" />
-        <span class="sr-only">{mark.label}</span>
-      </span>
-    )
-  }
+  {mark && (
+    <span
+      class:list={[
+        'themed-border border-border inline-flex size-7 items-center justify-center rounded-md',
+        mark.classes,
+      ]}
+    >
+      <mark.Icon className="size-4" strokeWidth={3} aria-hidden="true" />
+      <span class="sr-only">{mark.label}</span>
+    </span>
+  )}
 </td>

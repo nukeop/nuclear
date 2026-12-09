@@ -26,8 +26,6 @@
     "test": "vitest --run",
     "test:watch": "vitest",
     "test:coverage": "vitest --run --coverage",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
     "clean": "rm -rf dist build .turbo node_modules/.vite"
   },
@@ -40,7 +38,6 @@
     "@fontsource/dm-sans": "^5.2.6",
     "@fontsource/space-mono": "^5.2.9",
     "@headlessui/react": "^2.2.7",
-    "@nuclearplayer/eslint-config": "workspace:*",
     "@nuclearplayer/model": "workspace:*",
     "@nuclearplayer/tailwind-config": "workspace:*",
     "@radix-ui/react-dropdown-menu": "^2.1.16",

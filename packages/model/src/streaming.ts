@@ -36,7 +36,11 @@ export type StreamCandidate = {
 };
 
 export type StreamVerificationStatus =
-  'loading' | 'unverified' | 'weaklyVerified' | 'verified' | 'verifiedByUser';
+  | 'loading'
+  | 'unverified'
+  | 'weaklyVerified'
+  | 'verified'
+  | 'verifiedByUser';
 
 export const stripResolutionState = (track: Track): Track => {
   const next = { ...track };

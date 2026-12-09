@@ -1,5 +1,4 @@
 import '../../test/mocks/plugin-fs';
-
 import { mockIPC } from '@tauri-apps/api/mocks';
 
 import { usePluginStore } from '../../stores/pluginStore';

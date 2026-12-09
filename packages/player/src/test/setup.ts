@@ -1,5 +1,4 @@
 import '@testing-library/jest-dom';
-
 import path from 'node:path';
 import { Settings } from 'luxon';
 import { vi } from 'vitest';

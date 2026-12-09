@@ -38,14 +38,14 @@ This is the default set of surfaces:
 
 This makes Nuclear look pretty much the same as before, except with some text tweaked to look better on its respective surface.
 
-| Surface      | Foreground           | Used for                                  |
-| ------------ | -------------------- | ----------------------------------------- |
-| `background` | `foreground`         | the window and most views                 |
-| `muted`      | `muted-foreground`   | panels, list rows, bars by default        |
-| `card`       | `card-foreground`    | cards and detail headers                  |
-| `popover`    | `popover-foreground` | dropdown menus and popovers               |
-| `input`      | `input-foreground`   | text fields and other controls             |
-| `primary`    | `primary-foreground` | buttons, highlights, active elements      |
+| Surface      | Foreground           | Used for                             |
+| ------------ | -------------------- | ------------------------------------ |
+| `background` | `foreground`         | the window and most views            |
+| `muted`      | `muted-foreground`   | panels, list rows, bars by default   |
+| `card`       | `card-foreground`    | cards and detail headers             |
+| `popover`    | `popover-foreground` | dropdown menus and popovers          |
+| `input`      | `input-foreground`   | text fields and other controls       |
+| `primary`    | `primary-foreground` | buttons, highlights, active elements |
 
 Nuclear also has seven accent colors with niche uses. They are treated as surfaces too, with their own text colors.
 
@@ -54,7 +54,6 @@ Nuclear also has seven accent colors with niche uses. They are treated as surfac
 You can use a gradient on any surface, letting you style Nuclear like this:
 
 ![](https://i.ibb.co/KxYLwYmt/s7.png)
-
 
 To do this, you use the new `*-gradient` variables.
 
@@ -66,12 +65,15 @@ To do this, you use the new `*-gradient` variables.
       name: 'Dusk',
       vars: {
         background: 'oklch(0.94 0.04 55)',
-        'background-gradient': 'linear-gradient(180deg, oklch(0.96 0.03 75), oklch(0.9 0.06 30))',
+        'background-gradient':
+          'linear-gradient(180deg, oklch(0.96 0.03 75), oklch(0.9 0.06 30))',
         card: 'oklch(0.75 0.14 40)',
-        'card-gradient': 'linear-gradient(180deg, oklch(0.8 0.13 50), oklch(0.7 0.16 30))',
+        'card-gradient':
+          'linear-gradient(180deg, oklch(0.8 0.13 50), oklch(0.7 0.16 30))',
         primary: 'oklch(0.68 0.17 35)',
-        'primary-gradient': 'linear-gradient(180deg, oklch(0.72 0.16 45), oklch(0.64 0.18 28))',
-    }
+        'primary-gradient':
+          'linear-gradient(180deg, oklch(0.72 0.16 45), oklch(0.64 0.18 28))',
+      },
     },
     null,
     2,
@@ -112,9 +114,10 @@ In addition to `*-foreground`, `*-gradient` is also available for each of those 
 ## More detailed styling for seek bar
 
 The seek bar can now also be individually styled and more variables are offered to control it in more detail. Use:
+
 - `seekbar`, `seekbar-gradient`, for the fill
 - `seekbar-track` and `seekbar-track-gradient` for the track
-- `seekbar-track-foreground`, `seekbar-foreground` for the text displayed on each of these surfaces. 
+- `seekbar-track-foreground`, `seekbar-foreground` for the text displayed on each of these surfaces.
 
 The fill defaults to `primary` and the track to `muted` if you don't set the above variables.
 
@@ -139,6 +142,7 @@ Example:
 ## Transparency
 
 To be able to see your wallpaper through any of the surfaces, use semi-transparent colors for them. The way you define transparency differs depending on the color format you prefer to use:
+
 - In OKLCH, add one more value after a slash: `"background": "oklch(0.9 0.0325 214 / 0.4)"`. The 0.4 here is the opacity
 - Or if you prefer RGBA values, you can use it like this: `background: rgba(255, 170, 187, 0.27)`. Here, the 0.27 is the opacity level.
 - You can also use the 8-digit hex format: `"background": "#FFAABB44"`. Here, the 44 represents opacity.

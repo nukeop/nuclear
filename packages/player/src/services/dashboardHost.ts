@@ -12,7 +12,8 @@ import { providersHost } from './providersHost';
 type FetchMethod = keyof {
   [
     K in keyof DashboardProvider as DashboardProvider[K] extends
-      (() => Promise<unknown>) | undefined
+      | (() => Promise<unknown>)
+      | undefined
       ? K
       : never
   ]: DashboardProvider[K];
@@ -69,7 +70,8 @@ const createAttributedFetcher =
         providers.map(async (provider): Promise<AttributedResult<T> | null> => {
           try {
             const fetchFn = provider[method] as
-              (() => Promise<T[]>) | undefined;
+              | (() => Promise<T[]>)
+              | undefined;
             if (!fetchFn) {
               throw new MissingCapabilityError(capability, provider.name);
             }

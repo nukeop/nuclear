@@ -14,19 +14,17 @@ const { src, credit } = Astro.props;
   <Box>
     <img src={src} alt="" class="block aspect-5/2 w-full object-cover" />
   </Box>
-  {
-    credit && (
-      <figcaption class="text-foreground/50 mt-2 text-right text-xs">
-        Photo by{' '}
-        <a
-          href={credit.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hover:text-foreground underline"
-        >
-          {credit.name}
-        </a>
-      </figcaption>
-    )
-  }
+  {credit && (
+    <figcaption class="text-foreground/50 mt-2 text-right text-xs">
+      Photo by{' '}
+      <a
+        href={credit.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-foreground underline"
+      >
+        {credit.name}
+      </a>
+    </figcaption>
+  )}
 </figure>

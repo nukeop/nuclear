@@ -10,10 +10,9 @@ const { command, class: className } = Astro.props;
 ---
 
 <div class:list={['relative', className]}>
-  <code
-    class="bg-muted block rounded px-2 py-1 pr-8 text-[11px] wrap-break-word"
-    >{command}</code
-  >
+  <code class="bg-muted block rounded px-2 py-1 pr-8 text-[11px] wrap-break-word">
+    {command}
+  </code>
   <CopyButton
     client:load
     text={command}

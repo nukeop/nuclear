@@ -16,16 +16,9 @@
     "utilities.css",
     "runtime.css"
   ],
-  "scripts": {
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
-  },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.11",
     "tailwindcss": "^4.1.11",
     "tw-animate-css": "^1.3.6"
-  },
-  "devDependencies": {
-    "@nuclearplayer/eslint-config": "workspace:*"
   }
 }

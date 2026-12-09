@@ -9,7 +9,8 @@ import type {
 import type { WindowChannel } from '../services/windows/WindowChannel';
 
 export type WindowOwner =
-  { kind: 'app' } | { kind: 'plugin'; pluginId: string };
+  | { kind: 'app' }
+  | { kind: 'plugin'; pluginId: string };
 
 type WindowKey = {
   windowId: string;

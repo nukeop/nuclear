@@ -8,8 +8,6 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
     "type-check": "astro check",
     "clean": "rm -rf dist .turbo node_modules/.cache .astro"
   },
@@ -35,7 +33,6 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
-    "@nuclearplayer/eslint-config": "workspace:*",
     "@nuclearplayer/tailwind-config": "workspace:*",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.1.11",

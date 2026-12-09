@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "printWidth": 80,
+  "sortImports": {
+    "customGroups": [
+      {
+        "groupName": "nuclearplayer",
+        "elementNamePattern": ["@nuclearplayer/**"]
+      }
+    ],
+    "groups": [
+      "builtin",
+      { "newlinesBetween": false },
+      ["external", "internal", "subpath"],
+      "nuclearplayer",
+      ["parent", "sibling", "index"],
+      "unknown"
+    ]
+  },
+  "sortTailwindcss": {
+    "functions": ["clsx", "cn", "cva"]
+  },
+  "astro": {},
+  "ignorePatterns": [
+    "*.json",
+    "*.md",
+    "utilities.css",
+    "packages/player/src/services/tauri/bindings.ts",
+    "routeTree.gen.ts"
+  ]
+}

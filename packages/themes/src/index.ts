@@ -8,7 +8,6 @@ import {
   MarketplaceThemeSchema,
 } from './advanced/schema';
 import { BUILTIN_BASIC_THEME_IDS, DEFAULT_THEME_ID } from './basic';
-
 import './basic/aurora.css';
 import './basic/ember.css';
 import './basic/lagoon.css';

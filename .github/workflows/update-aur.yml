@@ -2,17 +2,17 @@ name: Update AUR
 
 on:
   workflow_run:
-    workflows: ["Release Player"]
+    workflows: ['Release Player']
     types: [completed]
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to publish (e.g., 1.23.2)"
+        description: 'Version to publish (e.g., 1.23.2)'
         required: true
       pkgrel:
-        description: "AUR package release; bump it to republish the same version with packaging changes"
+        description: 'AUR package release; bump it to republish the same version with packaging changes'
         required: true
-        default: "1"
+        default: '1'
 
 jobs:
   update-bin:

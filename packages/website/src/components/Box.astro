@@ -16,9 +16,7 @@ const { as: Element = 'div', class: className, ...rest } = Astro.props;
   {...rest}
 >
   <slot name="badge" />
-  <div
-    class="overflow-hidden rounded-[calc(var(--radius,0.375rem)-var(--border-width,2px))]"
-  >
+  <div class="overflow-hidden rounded-[calc(var(--radius,0.375rem)-var(--border-width,2px))]">
     <slot />
   </div>
 </Element>
