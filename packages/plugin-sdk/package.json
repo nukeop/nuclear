@@ -42,7 +42,6 @@
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.51.1",
-    "@nuclearplayer/eslint-config": "workspace:*",
     "@nuclearplayer/tailwind-config": "workspace:*",
     "@tailwindcss/vite": "^4.1.11",
     "@testing-library/jest-dom": "^7.0.0",

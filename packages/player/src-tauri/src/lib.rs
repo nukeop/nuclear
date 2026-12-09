@@ -38,7 +38,7 @@ fn maximize_for_gamescope(app: &tauri::App) {
 
 fn typescript_export_config() -> specta_typescript::Typescript {
     specta_typescript::Typescript::default().header(
-        "/* eslint-disable */\nimport type { WindowOptions } from '@tauri-apps/api/window';",
+        "import type { WindowOptions } from '@tauri-apps/api/window';",
     )
 }
 

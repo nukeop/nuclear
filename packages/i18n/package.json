@@ -21,7 +21,6 @@
     "clean": "rm -rf dist build .turbo node_modules/.vite"
   },
   "dependencies": {
-    "@nuclearplayer/eslint-config": "workspace:*",
     "i18next": "^26.0.0",
     "react-i18next": "^17.0.0"
   },

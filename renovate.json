@@ -28,16 +28,6 @@
       "groupName": "tanstack"
     },
     {
-      "description": "Group ESLint packages",
-      "matchPackageNames": [
-        "/^eslint/",
-        "/^@eslint\\//",
-        "/^@typescript-eslint\\//",
-        "typescript-eslint"
-      ],
-      "groupName": "eslint"
-    },
-    {
       "description": "Group Tailwind CSS packages",
       "matchPackageNames": ["@tailwindcss/{/,}**", "tailwindcss"],
       "groupName": "tailwind"
@@ -54,7 +44,7 @@
     },
     {
       "description": "Group Storybook packages",
-      "matchPackageNames": ["storybook", "@storybook/{/,}**"],
+      "matchPackageNames": ["storybook", "@storybook/{/,}**", "eslint-plugin-storybook"],
       "groupName": "storybook"
     },
     {
@@ -86,15 +76,6 @@
       "description": "Group Fontsource packages",
       "matchPackageNames": ["@fontsource/{/,}**", "@fontsource-variable/{/,}**"],
       "groupName": "fontsource"
-    },
-    {
-      "description": "Group Prettier packages",
-      "matchPackageNames": [
-        "prettier",
-        "/^prettier-plugin-/",
-        "@ianvs/prettier-plugin-sort-imports"
-      ],
-      "groupName": "prettier"
     },
     {
       "description": "Group TypeScript type definitions",

@@ -26,7 +26,6 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@nuclearplayer/eslint-config": "workspace:*",
     "@vitest/coverage-v8": "^5.0.0",
     "typescript": "^5.9.2",
     "vite": "^8.0.0",

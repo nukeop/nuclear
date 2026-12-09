@@ -33,9 +33,6 @@
       "@nuclearplayer/tailwind-config": [
         "./packages/tailwind-config/src"
       ],
-      "@nuclearplayer/eslint-config": [
-        "./packages/eslint-config/src"
-      ],
       "@nuclearplayer/themes": [
         "./packages/themes/src"
       ],

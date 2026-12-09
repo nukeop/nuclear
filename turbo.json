@@ -21,9 +21,6 @@
         "TAURI_SIGNING_PRIVATE_KEY_PASSWORD"
       ]
     },
-    "@nuclearplayer/eslint-config#build": {
-      "outputs": []
-    },
     "@nuclearplayer/tailwind-config#build": {
       "outputs": []
     },

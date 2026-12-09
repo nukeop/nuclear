@@ -12,7 +12,7 @@ import {
   MseTestFixture,
 } from './MseController.test-fixture';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 const win = window as any;
 
 const fixture = new MseTestFixture();

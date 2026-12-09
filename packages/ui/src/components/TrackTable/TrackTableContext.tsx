@@ -12,7 +12,7 @@ export type TrackTableContextValue<T extends Track> = {
 };
 
 // any is unavoidable here due to the generics
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 const TrackTableContext = createContext<TrackTableContextValue<any> | null>(
   null,
 );
