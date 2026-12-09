@@ -7,8 +7,6 @@
   "scripts": {
     "dev": "remotion studio",
     "render": "remotion render",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
     "clean": "rm -rf out .turbo node_modules/.cache"
   },

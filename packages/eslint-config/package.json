@@ -12,10 +12,6 @@
     "eslint.config.ts",
     "prettier.config.ts"
   ],
-  "scripts": {
-    "lint": "eslint '**/*.{js,jsx,ts,tsx}' --ignore-pattern node_modules",
-    "lint:fix": "eslint '**/*.{js,jsx,ts,tsx}' --ignore-pattern node_modules --fix"
-  },
   "peerDependencies": {
     "prettier": "^3",
     "typescript": "^5"

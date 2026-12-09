@@ -9,8 +9,6 @@
     "build:frontend": "tsc && vite build",
     "tauri": "tauri",
     "preview": "vite preview",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
     "test": "vitest --run",
     "test:coverage": "vitest --run --coverage",
     "type-check": "tsc --noEmit",

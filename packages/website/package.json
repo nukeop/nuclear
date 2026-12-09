@@ -8,8 +8,6 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
     "type-check": "astro check",
     "clean": "rm -rf dist .turbo node_modules/.cache .astro"
   },
