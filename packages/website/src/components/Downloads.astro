@@ -10,18 +10,16 @@ import DownloadButtons from './DownloadButtons.astro';
 ---
 
 <Box class="z-10 px-6 py-5 md:hidden">
-  <Badge slot="badge" size="sm">Desktop only</Badge>
-  <div
-    class="pointer-events-none mt-1 flex items-center justify-center gap-2 select-none min-[400px]:gap-3"
-  >
-    {
-      platforms.map((platform) => (
-        <span class="themed-border border-border/40 bg-muted/40 text-foreground/40 inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-bold min-[400px]:gap-2 min-[400px]:px-4 min-[400px]:text-sm">
-          <Icon name={platform.icon} class="h-4 w-4" />
-          {platform.name}
-        </span>
-      ))
-    }
+  <Badge slot="badge" size="sm">
+    Desktop only
+  </Badge>
+  <div class="pointer-events-none mt-1 flex items-center justify-center gap-2 select-none min-[400px]:gap-3">
+    {platforms.map((platform) => (
+      <span class="themed-border border-border/40 bg-muted/40 text-foreground/40 inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-bold min-[400px]:gap-2 min-[400px]:px-4 min-[400px]:text-sm">
+        <Icon name={platform.icon} class="h-4 w-4" />
+        {platform.name}
+      </span>
+    ))}
   </div>
   <p class="mt-3 text-xs">Downloads are only available on a desktop device.</p>
 </Box>
@@ -35,13 +33,11 @@ import DownloadButtons from './DownloadButtons.astro';
   <div class="mt-2">
     <DownloadButtons />
   </div>
-  <div
-    class="text-foreground/60 mx-auto mt-4 max-w-md text-center text-xs leading-relaxed"
-  >
+  <div class="text-foreground/60 mx-auto mt-4 max-w-md text-center text-xs leading-relaxed">
     <p>
-      <strong class="text-foreground/80">macOS users:</strong> macOS may block Nuclear
-      from opening. Try right-clicking the app and selecting Open. If that doesn't
-      work, run this in Terminal:
+      <strong class="text-foreground/80">macOS users:</strong> macOS may block
+      Nuclear from opening. Try right-clicking the app and selecting Open. If
+      that doesn't work, run this in Terminal:
     </p>
     <CommandLine command={macQuarantineCommand} class="mt-1.5 mb-0.5" />
   </div>

@@ -2,12 +2,12 @@ name: Update Flathub
 
 on:
   workflow_run:
-    workflows: ["Release Player"]
+    workflows: ['Release Player']
     types: [completed]
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to publish (e.g., 1.38.0)"
+        description: 'Version to publish (e.g., 1.38.0)'
         required: true
 
 permissions:
@@ -43,7 +43,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.1.0
         with:
-          node-version: "24"
+          node-version: '24'
 
       - name: Install source generators
         run: |

@@ -1,5 +1,4 @@
 import './test/mocks/plugin-fs';
-
 import { hydratePluginsFromRegistry } from './services/plugins/pluginBootstrap';
 import { usePluginStore } from './stores/pluginStore';
 import { useStartupStore } from './stores/startupStore';

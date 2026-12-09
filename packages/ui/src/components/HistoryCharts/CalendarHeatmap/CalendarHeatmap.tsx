@@ -2,7 +2,6 @@ import { FC } from 'react';
 import { ActivityCalendar } from 'react-activity-calendar';
 
 import './CalendarHeatmap.css';
-
 import { cn } from '../../../utils';
 import { toActivities } from './activities';
 import type { CalendarHeatmapProps } from './types';

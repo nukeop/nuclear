@@ -1,5 +1,4 @@
 import '../../test/mocks/plugin-fs';
-
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { screen } from '@testing-library/react';
 import omit from 'lodash-es/omit';

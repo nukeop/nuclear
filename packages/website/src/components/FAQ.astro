@@ -47,9 +47,7 @@ const faqJsonLd = {
 ---
 
 <section id="faq" class="mx-auto w-full max-w-3xl px-4 py-16">
-  <h2
-    class="font-heading mb-8 text-center text-3xl font-black tracking-widest uppercase md:text-4xl"
-  >
+  <h2 class="font-heading mb-8 text-center text-3xl font-black tracking-widest uppercase md:text-4xl">
     FAQ
   </h2>
 
@@ -59,28 +57,26 @@ const faqJsonLd = {
       alt="Nuki peeking out with a magnifying glass"
       class="pointer-events-none absolute right-4 bottom-full z-10 -mb-1.5 w-32 select-none md:w-40"
     />
-    {
-      faqItems.map((item) => (
-        <details class="themed-border border-border bg-muted shadow-shadow group rounded-md">
-          <summary class="font-heading cursor-pointer list-none px-5 py-4 text-base font-bold tracking-wide uppercase select-none [&::-webkit-details-marker]:hidden">
-            <span class="flex items-center justify-between gap-4">
-              <span>{item.question}</span>
-              <span
-                class="text-primary text-2xl leading-none transition-transform group-open:rotate-45"
-                aria-hidden="true"
-              >
-                +
-              </span>
+    {faqItems.map((item) => (
+      <details class="themed-border border-border bg-muted shadow-shadow group rounded-md">
+        <summary class="font-heading cursor-pointer list-none px-5 py-4 text-base font-bold tracking-wide uppercase select-none [&::-webkit-details-marker]:hidden">
+          <span class="flex items-center justify-between gap-4">
+            <span>{item.question}</span>
+            <span
+              class="text-primary text-2xl leading-none transition-transform group-open:rotate-45"
+              aria-hidden="true"
+            >
+              +
             </span>
-          </summary>
-          <div class="border-border border-t-2 px-5 py-4">
-            <p class="text-foreground/80 text-sm leading-relaxed">
-              {item.answer}
-            </p>
-          </div>
-        </details>
-      ))
-    }
+          </span>
+        </summary>
+        <div class="border-border border-t-2 px-5 py-4">
+          <p class="text-foreground/80 text-sm leading-relaxed">
+            {item.answer}
+          </p>
+        </div>
+      </details>
+    ))}
   </div>
 </section>
 

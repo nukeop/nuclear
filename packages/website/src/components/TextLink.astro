@@ -8,5 +8,7 @@ const { class: className, ...rest } = Astro.props;
 
 <a
   class:list={['underline underline-offset-2 hover:no-underline', className]}
-  {...rest}><slot /></a
+  {...rest}
 >
+  <slot />
+</a>

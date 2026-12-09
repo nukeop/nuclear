@@ -67,7 +67,10 @@ export type InstrumentalLyrics = {
 };
 
 export type Lyrics =
-  PlainLyrics | LineSyncedLyrics | WordSyncedLyrics | InstrumentalLyrics;
+  | PlainLyrics
+  | LineSyncedLyrics
+  | WordSyncedLyrics
+  | InstrumentalLyrics;
 
 export const isSyncedLyricsType = (
   type: Lyrics['type'],

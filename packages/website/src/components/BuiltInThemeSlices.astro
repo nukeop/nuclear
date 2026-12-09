@@ -46,18 +46,16 @@ const slices = screenshots.map((screenshot, index) => {
 
 <Box class="mx-auto w-full max-w-5xl">
   <div class="bg-border relative aspect-video">
-    {
-      slices.map((slice) => (
-        <Image
-          src={slice.screenshot}
-          alt=""
-          widths={[720, 1080, 1440]}
-          sizes="(max-width: 1024px) 100vw, 1024px"
-          quality={90}
-          class="absolute inset-0 size-full"
-          style={{ clipPath: slice.clipPath }}
-        />
-      ))
-    }
+    {slices.map((slice) => (
+      <Image
+        src={slice.screenshot}
+        alt=""
+        widths={[720, 1080, 1440]}
+        sizes="(max-width: 1024px) 100vw, 1024px"
+        quality={90}
+        class="absolute inset-0 size-full"
+        style={{ clipPath: slice.clipPath }}
+      />
+    ))}
   </div>
 </Box>

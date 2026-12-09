@@ -1,5 +1,4 @@
 import '../../test/mocks/plugin-fs';
-
 import * as fs from '@tauri-apps/plugin-fs';
 import { LazyStore } from '@tauri-apps/plugin-store';
 import { screen, waitFor } from '@testing-library/react';
