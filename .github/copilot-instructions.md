@@ -6,7 +6,7 @@ Nuclear is a free, open-source music player without ads or tracking. Search for 
 
 It's a monorepo managed with pnpm and turbo.
 
-This particular repo is a rewrite project, with the original Nuclear codebase in a different repo. 
+This particular repo is a rewrite project, with the original Nuclear codebase in a different repo.
 
 ### Key features
 
@@ -20,7 +20,7 @@ This particular repo is a rewrite project, with the original Nuclear codebase in
 - Tailwind v4 - CSS-first setup. Configured via CSS using @theme and @layer (see `packages/tailwind-config/global.css`). No tailwind.config.js. Don't use built-in colors, prefer the palette defined in `global.css`.
 - Turbo repo - tool for managing the monorepo.
 - pnpm - the preferred package manager. Used for workspaces.
-- eslint + prettier - formatting and linting.
+- oxlint + oxfmt - linting and formatting.
 - Storybook - used for demoing UI components.
 - Vite - build tool
 - Vitest - for all tests
@@ -30,13 +30,13 @@ This particular repo is a rewrite project, with the original Nuclear codebase in
 - TanStack Query v5 - chosen solution for HTTP requests.
 
 ### Packages
-- `@nuclearplayer/player` - Main Tauri app (React + Rust).  
-- `@nuclearplayer/plugin-sdk` - Plugin system (TS/React).  
-- `@nuclearplayer/ui` - Shared UI components.  
+
+- `@nuclearplayer/player` - Main Tauri app (React + Rust).
+- `@nuclearplayer/plugin-sdk` - Plugin system (TS/React).
+- `@nuclearplayer/ui` - Shared UI components.
 - `@nuclearplayer/model` - Data model.
 - `@nuclearplayer/docs` - Gitbook documentation.
-- `@nuclearplayer/tailwind-config` - Shared Tailwind config.  
-- `@nuclearplayer/eslint-config` - Shared linting & formatting rules.  
+- `@nuclearplayer/tailwind-config` - Shared Tailwind config.
 - `@nuclearplayer/hifi` - Advanced HTML5 audio component for playback.
 - `@nuclearplayer/themes` - Theming system.
 - `@nuclearplayer/tools` - Build and maintenance utilities.
@@ -64,11 +64,12 @@ pnpm storybook      # run Storybook
 - Avoid premature abstractions. Start concrete, extract later.
 - Prefer clarity over cleverness.
 - Do not leave comments in code. Their place is in the chat.
-- Stick to existing conventions. This is a monorepo so standardizing everything is very very important. Look at other packages when in doubt. Use centralized configs for tools like Typescript, Eslint, Prettier, Tailwind.
+- Stick to existing conventions. This is a monorepo so standardizing everything is very very important. Look at other packages when in doubt. Use centralized configs for tools like Typescript, oxlint, oxfmt, Tailwind.
 - Break work into the smallest reasonable steps. Small commits > big dumps.
 - Always be on the lookout for dead code, copy-pasta, and other opportunities to optimize and trim the codebase in a sensible way.
 
 ### TypeScript / React
+
 - Use `type`, not `interface` (except when TS requires merging). Do not use interfaces for props.
 - Use `const Component: FC<Props> = () => {}` instead of `function Component()`.
 - No magic numbers → extract into named constants.
@@ -76,9 +77,10 @@ pnpm storybook      # run Storybook
 - Keep business logic out of UI components.
 
 ### Architecture
+
 - UI components should stay dumb, presentation-only.
 - State management:
-  - **Zustand** for persistent UI state.  
+  - **Zustand** for persistent UI state.
   - **React state** for local, temporary state.
   - **TanStack Query v5 (aka react-query)** for HTTP requests.
 - Routing:
@@ -86,6 +88,7 @@ pnpm storybook      # run Storybook
 - Lift complex or performance-critical logic to Tauri (Rust).
 
 ### Testing
+
 - Use **Vitest + React Testing Library**.
 - Test like a user: minimal mocks, simulate interactions.
 - Only mock external dependencies (HTTP, FS, Tauri).

@@ -15,7 +15,6 @@ Nuclear is a free, open-source music player without ads or tracking. Search for 
 - `@nuclearplayer/themes` - Theming system
 - `@nuclearplayer/hifi` - Advanced HTML5 audio component
 - `@nuclearplayer/tailwind-config` - Shared Tailwind config
-- `@nuclearplayer/eslint-config` - Shared linting rules
 - `@nuclearplayer/i18n` - Internationalization
 - `@nuclearplayer/storybook` - Component demos
 - `@nuclearplayer/videos` - Remotion videos rendered from UI components
@@ -179,7 +178,7 @@ All user-facing strings go through i18n - no hardcoded UI text.
 import { useTranslation } from '@nuclearplayer/i18n';
 
 const { t } = useTranslation();
-<span>{t('navigation.settings')}</span>
+<span>{t("navigation.settings")}</span>;
 ```
 
 Add new strings to `packages/i18n/src/locales/en_US.json` only. Other locales come from Crowdin.
@@ -328,10 +327,10 @@ cargo test          # Rust tests (no clippy/rustfmt configured; run manually)
 
 - **pnpm** with workspace protocol for internal deps
 - **Turborepo** for task orchestration
-- **ESLint + Prettier** run together
+- **oxlint + oxfmt** for linting and formatting
 - **Husky + lint-staged** for pre-commit hooks
 
-Use centralized configs from eslint-config and tailwind-config packages.
+Use the centralized config from the tailwind-config package.
 
 Assume TanStack Router routes regenerate on dev - don't regenerate manually.
 
