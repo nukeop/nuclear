@@ -9,6 +9,7 @@ import { playbackManager } from '../playback';
 import { hasActiveStreamingProvider, streamingHost } from '../streamingHost';
 import { AudioSourceFactory } from './audioSource';
 import { candidatesForTrack } from './candidateSource';
+import { prefetchUpcomingStreams } from './streamPrefetcher';
 
 export type ResolveOptions = {
   autoPlay: boolean;
@@ -122,6 +123,7 @@ export class StreamResolution {
     playbackManager.startTrack(item, audioSource, {
       autoPlay: options.autoPlay,
     });
+    void prefetchUpcomingStreams();
   }
 
   private failItem(itemId: string, errorKey: string): void {

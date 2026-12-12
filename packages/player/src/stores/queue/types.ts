@@ -32,4 +32,5 @@ export type QueueStore = Pick<Queue, 'items' | 'currentIndex'> & {
   isCurrentItemLastToPlay: () => boolean;
   getQueue: () => Queue;
   getItemById: (id: string) => QueueItem | undefined;
+  getUpcomingItems: (count: number) => QueueItem[];
 };

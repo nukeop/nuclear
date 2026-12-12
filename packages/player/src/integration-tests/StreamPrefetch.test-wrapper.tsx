@@ -38,7 +38,7 @@ export const StreamPrefetchWrapper = {
   },
 
   async setPrefetchCount(count: number) {
-    await setSetting('core.playback.prefetchCount', count);
+    await setSetting('core.playback.streamPrefetchCount', count);
   },
 
   async startPlayback(titles: string[]) {
