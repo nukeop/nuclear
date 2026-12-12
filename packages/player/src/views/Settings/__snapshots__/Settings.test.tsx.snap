@@ -1350,6 +1350,31 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   </p>
                                 </div>
                                 <div
+                                  class="flex w-full flex-col gap-2"
+                                >
+                                  <label
+                                    class="text-foreground text-sm font-semibold"
+                                    for="input-:r19:"
+                                    id="input-:r19:-label"
+                                  >
+                                    Stream prefetch count
+                                  </label>
+                                  <input
+                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
+                                    data-headlessui-state=""
+                                    id="input-:r19:"
+                                    inputmode="numeric"
+                                    type="number"
+                                    value="5"
+                                  />
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                    id="input-:r19:-description"
+                                  >
+                                    How many upcoming tracks get their streams resolved while the current track plays
+                                  </p>
+                                </div>
+                                <div
                                   class="flex flex-col gap-2"
                                 >
                                   <div
@@ -1361,7 +1386,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r19:"
+                                      id="headlessui-switch-:r1b:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1394,7 +1419,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r1a:"
+                                      id="headlessui-switch-:r1c:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1451,7 +1476,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r1b:"
+                                      id="headlessui-switch-:r1d:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1508,7 +1533,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r1c:"
+                                      id="headlessui-switch-:r1e:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1540,7 +1565,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Auto-install updates"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:r1d:"
+                                      id="headlessui-switch-:r1f:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
