@@ -6,9 +6,11 @@ import { stripResolutionState } from '@nuclearplayer/model';
 import { useQueueStore } from '../../stores/queue/queueStore';
 import { useSoundStore } from '../../stores/soundStore';
 import { playbackManager } from '../playback';
-import { hasActiveStreamingProvider, streamingHost } from '../streamingHost';
 import { AudioSourceFactory } from './audioSource';
-import { candidatesForTrack } from './candidateSource';
+import {
+  ItemStreamResolver,
+  StreamResolutionError,
+} from './itemStreamResolver';
 import { prefetchUpcomingStreams } from './streamPrefetcher';
 
 export type ResolveOptions = {
@@ -24,31 +26,26 @@ export class StreamResolution {
 
   async resolve(item: QueueItem, options: ResolveOptions): Promise<void> {
     const signal = this.supersedeActiveResolution(item.id);
-    const { updateItemState } = useQueueStore.getState();
 
     if (options.autoPlay) {
       useSoundStore.getState().stop();
     }
-    updateItemState(item.id, { status: 'loading', error: undefined });
+    useQueueStore
+      .getState()
+      .updateItemState(item.id, { status: 'loading', error: undefined });
 
-    if (!hasActiveStreamingProvider()) {
-      this.failItem(item.id, 'streaming:errors.noProviderAvailable');
-      return;
+    try {
+      const candidate = await new ItemStreamResolver(item, signal).resolve();
+      await this.startPlayback(item, candidate, signal, options);
+    } catch (error) {
+      if (error instanceof StreamResolutionError) {
+        this.failItem(item.id, error.errorKey);
+        return;
+      }
+      if (!signal.aborted) {
+        throw error;
+      }
     }
-
-    const candidates = await candidatesForTrack(item.track);
-    if (signal.aborted) {
-      return;
-    }
-    if (!candidates) {
-      this.failItem(item.id, 'streaming:errors.noCandidatesFound');
-      return;
-    }
-
-    updateItemState(item.id, {
-      track: { ...item.track, streamCandidates: candidates },
-    });
-    await this.tryCandidatesInOrder(item, candidates, signal, options);
   }
 
   async resolveWithFreshStreams(
@@ -63,44 +60,6 @@ export class StreamResolution {
     };
     useQueueStore.getState().updateItemState(item.id, { track });
     return this.resolve({ ...item, track }, options);
-  }
-
-  private async tryCandidatesInOrder(
-    item: QueueItem,
-    candidates: StreamCandidate[],
-    signal: AbortSignal,
-    options: ResolveOptions,
-  ): Promise<void> {
-    if (signal.aborted) {
-      return;
-    }
-
-    const candidate = candidates.find((current) => !current.failed);
-    if (!candidate) {
-      this.failItem(item.id, 'streaming:errors.allCandidatesFailed');
-      return;
-    }
-
-    const resolved = await streamingHost.resolveStreamForCandidate(candidate);
-    if (signal.aborted) {
-      return;
-    }
-    if (!resolved) {
-      this.failItem(item.id, 'streaming:errors.noProviderAvailable');
-      return;
-    }
-
-    if (resolved.failed) {
-      useQueueStore.getState().removeCandidate(item.id, candidate.id);
-      const remaining = candidates.filter(
-        (current) => current.id !== candidate.id,
-      );
-      await this.tryCandidatesInOrder(item, remaining, signal, options);
-      return;
-    }
-
-    useQueueStore.getState().updateCandidate(item.id, resolved);
-    await this.startPlayback(item, resolved, signal, options);
   }
 
   private async startPlayback(

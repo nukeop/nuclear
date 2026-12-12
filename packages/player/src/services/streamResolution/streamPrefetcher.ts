@@ -1,29 +1,19 @@
-import type { QueueItem } from '@nuclearplayer/model';
-
 import { useQueueStore } from '../../stores/queue/queueStore';
-import { streamingHost } from '../streamingHost';
-import { candidatesForTrack } from './candidateSource';
-
-const resolveStream = async (item: QueueItem) => {
-  const candidates = await candidatesForTrack(item.track);
-  if (!candidates) {
-    return;
-  }
-
-  const { updateItemState, updateCandidate } = useQueueStore.getState();
-  updateItemState(item.id, {
-    track: { ...item.track, streamCandidates: candidates },
-  });
-
-  const resolved = await streamingHost.resolveStreamForCandidate(candidates[0]);
-  if (resolved) {
-    updateCandidate(item.id, resolved);
-  }
-};
+import { errorMessage } from '../../utils/errorMessage';
+import { Logger } from '../logger';
+import { ItemStreamResolver } from './itemStreamResolver';
 
 export const prefetchUpcomingStreams = async () => {
   const [item] = useQueueStore.getState().getUpcomingItems(1);
-  if (item) {
-    await resolveStream(item);
+  if (!item) {
+    return;
+  }
+
+  try {
+    await new ItemStreamResolver(item).resolve();
+  } catch (error) {
+    Logger.streaming.warn(
+      `Prefetch failed for '${item.track.title}': ${errorMessage(error)}`,
+    );
   }
 };
