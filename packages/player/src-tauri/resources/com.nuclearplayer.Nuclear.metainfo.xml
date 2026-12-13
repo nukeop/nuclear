@@ -81,6 +81,13 @@
   </requires>
 
   <releases>
+    <release version="1.59.0" date="2026-12-13">
+      <description>
+        <ul>
+          <li>Nuclear now prefetches streams for upcoming tracks in the queue.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.58.0" date="2026-12-04">
       <description>
         <ul>
