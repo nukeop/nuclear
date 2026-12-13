@@ -1371,7 +1371,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     class="text-foreground/60 text-sm select-none"
                                     id="input-:r19:-description"
                                   >
-                                    How many upcoming tracks get their streams resolved while the current track plays
+                                    How many upcoming tracks to fetch streams for
                                   </p>
                                 </div>
                                 <div
