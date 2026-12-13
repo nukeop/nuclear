@@ -429,6 +429,10 @@
         "title": "Stream resolution retries",
         "description": "Number of times to retry resolving a stream URL before moving to the next candidate"
       },
+      "streamPrefetchCount": {
+        "title": "Stream prefetch count",
+        "description": "How many upcoming tracks to fetch streams for"
+      },
       "discoveryVariety": {
         "title": "Discovery variety",
         "description": "How far recommendations deviate from your current listening. Lower is closer.",

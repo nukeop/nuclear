@@ -120,7 +120,7 @@ dependencies:
             - 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f'
     'cargo-bins/cargo-binstall@main':
         ref: 'main'
-        commit: 'sha1-5885714d0a40a14b2535c6ffc051fd8e49aa9665'
+        commit: 'sha1-61bf47cba4e290bf1ba43faad383b29f44f7e5c6'
         owner_id: 110581826
         repo_id: 321270638
     'codecov/codecov-action@v7.1.1':
@@ -137,7 +137,7 @@ dependencies:
         repo_id: 356423100
     'dtolnay/rust-toolchain@stable':
         ref: 'stable'
-        commit: 'sha1-39008827e6b4319a349e9a42dfc90579dd25f1ca'
+        commit: 'sha1-e3de266d830a87de7ef0d2a8fd0427848d6e58f1'
         owner_id: 1940490
         repo_id: 260749683
     'flatpak/flatpak-github-actions@v6':

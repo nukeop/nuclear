@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-13T00:00",
+    "description": "Nuclear now prefetches streams for upcoming tracks in the queue.",
+    "type": "feature",
+    "contributors": ["nukeop"],
+    "tags": [
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
     "date": "2026-12-02T00:00",
     "description": "History API for plugins and MCP.",
     "type": "feature",

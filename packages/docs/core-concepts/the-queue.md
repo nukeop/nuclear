@@ -34,7 +34,7 @@ If the wrong version is playing, click a different candidate to switch to it. Yo
 To help other users get the correct stream, verify it. See [Stream verification](stream-verification.md).
 
 {% hint style="info" %}
-Candidates are fetched when a track starts playing, so tracks you haven't played yet show "No stream candidates".
+Nuclear fetches the stream candidates of the next tracks in the queuein advance. When the queue gets to them, they already have valid streams, and can start playing immediately. To set how many tracks Nuclear prepares, open **Settings**, go to **Playback**, and change **Stream prefetch count**. Tracks further down the queue show "No stream candidates".
 {% endhint %}
 
 ## Playback modes
