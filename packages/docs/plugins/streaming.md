@@ -75,7 +75,7 @@ Call `resolveCandidatesForTrack(track)` with a `Track` object containing at leas
 
 ### Resolving a stream
 
-Once we have a candidate, Nuclear calls `resolveStreamForCandidate(candidate)` to get the actual audio URL. The method returns an updated candidate with the `stream` field populated, or the same candidate if already resolved/failed. This happens when we try to play the track.
+Once we have a candidate, Nuclear calls `resolveStreamForCandidate(candidate)` to get the actual audio URL. The method returns an updated candidate with the `stream` field populated, or the same candidate if already resolved/failed. This happens when we try to play the track, and also for the upcoming tracks in the queue while the current track plays.
 
 ---
 
@@ -120,6 +120,7 @@ These core settings affect stream resolution:
 |---------|-------------|---------|
 | `core.playback.streamExpiryMs` | How long before a resolved stream is considered expired | 1 hour |
 | `core.playback.streamResolutionRetries` | How many times to retry before marking as failed | 3 |
+| `core.playback.streamPrefetchCount` | How many upcoming tracks get their streams resolved while the current track plays | 5 |
 
 {% hint style="info" %}
 These are fully-qualified IDs. Pass them to `api.Settings.getGlobal` exactly as written, with the `core.` prefix.
