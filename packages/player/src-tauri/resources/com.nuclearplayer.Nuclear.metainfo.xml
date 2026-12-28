@@ -81,6 +81,11 @@
   </requires>
 
   <releases>
+    <release version="1.59.1" date="2026-12-28">
+      <description>
+        <p>Release 1.59.1.</p>
+      </description>
+    </release>
     <release version="1.59.0" date="2026-12-13">
       <description>
         <ul>
