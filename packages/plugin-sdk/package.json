@@ -36,7 +36,7 @@
     "@tauri-apps/api": "^2.12.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.542.0",
+    "lucide-react": "^0.577.0",
     "react": "^18.3.1",
     "tailwind-merge": "^3.3.1"
   },
